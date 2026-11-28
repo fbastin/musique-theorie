@@ -376,8 +376,15 @@ la majeur et en la mineur. En do majeur, sol reste en place, mi monte sur fa,
 la septième, et do descend sur si, la sensible ; puis fa redescend et si
 remonte.}
 
-\textbf{Dans toutes les tonalités.} Les deux tableaux qui suivent donnent
-I--IV--V--I, puis I--\ch{V}{7}{}--I, en style clavier dans les trente
+\textbf{I--IV--\ch{V}{7}{}--I.} Avec la septième, IV et V ont une note
+commune : le quatrième degré, fondamentale de IV et septième de \ch{V}{7}{}.
+Il reste en place, et les deux autres voix descendent d'un degré ; puis la
+septième descend et la sensible remonte, comme dans I--\ch{V}{7}{}--I, où
+\ch{V}{7}{} perd aussi sa quinte. En do majeur, en position d'octave, la main
+droite passe de fa, la, do à fa, sol, si, puis à mi, sol, do.
+
+\textbf{Dans toutes les tonalités.} Les trois tableaux qui suivent donnent
+I--IV--V--I, I--IV--\ch{V}{7}{}--I, puis I--\ch{V}{7}{}--I, en style clavier dans les trente
 tonalités usuelles. Une ligne par tonique, dans l'ordre du cycle des quintes,
 les dièses puis les bémols : à gauche le majeur dans ses trois positions, à
 droite le mineur homonyme, sur la même tonique. En mineur, V est majeur grâce à
@@ -394,10 +401,13 @@ mi bémol et si bémol majeurs, do dièse, fa dièse et si mineurs
 intervalles}}, \href{https://www.slashbin.net/musique/theorie/tonalites.pdf}{\emph{Les
 tonalités}}).
 
+\par\medskip\noindent\textbf{I--IV--\ch{V}{7}{}--I, à trois sons et une basse.}\par\smallskip
+\input{gravures/cadences-tableau-iv7.tex}
+
 \par\medskip\noindent\textbf{I--\ch{V}{7}{}--I, à trois sons et une basse.}\par\smallskip
 \input{gravures/cadences-tableau-v7.tex}
 
-Les mêmes cases restent vides, pour la même raison.
+Dans ces deux tableaux, les mêmes cases restent vides, pour la même raison.
 
 % =====================================================================
 \section{Les règles des voix}
@@ -560,7 +570,8 @@ une fois. Les chiffres n'y figurent pas : il sert à entendre ce qu'une cadence
 suspend ou conclut.
 
 Un second fichier, \texttt{cadences-tonalites.musicxml}, fait entendre
-I--IV--V--I et I--\ch{V}{7}{}--I en style clavier, en position d'octave, dans
+I--IV--V--I, I--IV--\ch{V}{7}{}--I et I--\ch{V}{7}{}--I en style clavier, en
+position d'octave, dans
 les trente tonalités des tableaux : chaque majeur, puis son homonyme mineur.
 Les trois positions l'auraient triplé sans rien apprendre de plus à
 l'oreille ; elles restent dans les tableaux.
@@ -583,10 +594,10 @@ ce que le texte affirme --- la sensible qui monte, la septième qui descend, la
 quarte et sixte qui se résout, la tierce de VI doublée, aucune quinte ni
 octave parallèle, chaque cadence reconnue sous son nom, la même disposition
 dans toutes les tonalités d'un même mode ; en style clavier, la note commune
-gardée, la main droite à l'opposé de la basse de IV à V, la quinte omise dans
-\ch{V}{7}{} et le retour à la position de départ --- ; il vérifie aussi que
-chaque exemple du style clavier donne exactement les accords gravés. Les deux
-tableaux sortent des mêmes réalisations : chaque tonalité usuelle y a sa case,
+gardée, la main droite à l'opposé de la basse de IV à V, deux voix qui
+descendent d'un degré de IV à \ch{V}{7}{}, la quinte omise dans \ch{V}{7}{} et
+le retour à la position de départ --- ; il vérifie aussi que chaque exemple du
+style clavier donne exactement les accords gravés. Les tableaux sortent des mêmes réalisations : chaque tonalité usuelle y a sa case,
 une seule fois, chaque case est sans faute dans les trois positions, et les
 cases vides sont exactement les six tonalités à plus de sept altérations. Pour
 régénérer l'ensemble :

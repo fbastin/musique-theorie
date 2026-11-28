@@ -19,7 +19,8 @@ Il se réalise dans deux dispositions courantes au clavier.
   main droite, dans trois positions selon la note du soprano. Dans I–V7–I, la
   dominante reste en place, la tierce de I monte à la septième de V7, sa
   fondamentale descend à la sensible : V7 perd sa quinte, et sa fondamentale
-  est doublée par la basse.
+  est doublée par la basse. Dans I–IV–V7–I, le quatrième degré, commun à IV
+  et à V7, reste en place, et les deux autres voix descendent d'un degré.
 
 Dans les deux cas, parmi les réalisations sans faute — ni quintes ni octaves
 parallèles, la sensible montant, la septième et la quarte et sixte se
@@ -743,10 +744,17 @@ def verifier_clavier(r, p):
             if any(meme_nom(x, z) for z in communes):
                 assert x.hauteur == y.hauteur, (nom_ton(ton_), r.chiffres, p)
         # De IV à V, sans note commune, les trois voix descendent quand la
-        # basse monte.
+        # basse monte. De IV à V7, le quatrième degré, commun, reste en place
+        # (ci-dessus) ; les deux autres voix descendent d'un degré.
         if (c1.degre, c2.degre) == (4, 5):
-            assert not communes and v2[0].hauteur > v1[0].hauteur
-            assert all(y.hauteur < x.hauteur for x, y in zip(v1[1:], v2[1:]))
+            assert v2[0].hauteur > v1[0].hauteur
+            if c2.sons == 3:
+                assert not communes
+                assert all(y.hauteur < x.hauteur for x, y in zip(v1[1:], v2[1:]))
+            else:
+                assert len(communes) == 1 and meme_nom(communes[0], membres(ton_, c2)[3])
+                autres = [(x, y) for x, y in zip(v1[1:], v2[1:]) if not meme_nom(x, communes[0])]
+                assert len(autres) == 2 and all(0 < x.hauteur - y.hauteur <= 2 for x, y in autres)
     for c, a in zip(r.chiffres, r.accords):
         m = membres(ton_, c)
         # La main droite serrée, au-dessus de la basse, qui porte la fondamentale.
@@ -776,8 +784,9 @@ def verifier():
         for enchainement in dessins:
             assert dessins[enchainement] == degres(realiser(reference, enchainement)), \
                 (nom_ton(ton_), enchainement)
-        # Le style clavier : I–V7–I et I–IV–V–I, dans les trois positions.
-        for enchainement in ("I V7 I", "I IV V I"):
+        # Le style clavier : I–V7–I, I–IV–V–I et I–IV–V7–I, dans les trois
+        # positions.
+        for enchainement in ("I V7 I", "I IV V I", "I IV V7 I"):
             for p in range(3):
                 verifier_clavier(realiser_clavier(ton_, enchainement, p), p)
 
@@ -1060,7 +1069,7 @@ ENTETE_TEX = "%% Produit par outils/generer_cadences.py — ne pas modifier à l
 # homonyme dans les siennes, quand leur armure compte au plus sept altérations.
 TONIQUES = ["C", "G", "D", "A", "E", "B", "F#", "C#", "G#", "D#", "A#",
             "F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb"]
-TABLEAUX = {"iv": "I IV V I", "v7": "I V7 I"}
+TABLEAUX = {"iv": "I IV V I", "iv7": "I IV V7 I", "v7": "I V7 I"}
 
 
 def lignes_tableau():
@@ -1163,7 +1172,7 @@ def ligne_tableau(enchainement, tonique, majeur, mineur):
 
 
 def ecrire_tableaux():
-    """Les lignes gravées des deux tableaux, et le fichier LaTeX de chacun."""
+    """Les lignes gravées des tableaux, et le fichier LaTeX de chacun."""
     chemins = []
     for code, enchainement in TABLEAUX.items():
         lignes = []
@@ -1270,8 +1279,9 @@ def ecrire_musicxml():
 
 def ecrire_musicxml_tonalites():
     """
-    I–IV–V–I et I–V7–I en style clavier, position d'octave, dans les trente
-    tonalités, dans l'ordre des tableaux : le majeur, puis le mineur homonyme.
+    I–IV–V–I, I–IV–V7–I et I–V7–I en style clavier, position d'octave, dans
+    les trente tonalités, dans l'ordre des tableaux : le majeur, puis le mineur
+    homonyme.
     """
     entrees = []
     for tonique, majeur, mineur in lignes_tableau():
@@ -1285,7 +1295,7 @@ def ecrire_musicxml_tonalites():
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(musicxml.partition_piano(
             "Les cadences dans toutes les tonalités",
-            "I–IV–V–I et I–V7–I en style clavier, trois sons à la main droite et la "
+            "I–IV–V–I, I–IV–V7–I et I–V7–I en style clavier, trois sons à la main droite et la "
             "basse seule, en position d'octave, dans les trente tonalités : chaque "
             f"majeur, puis son homonyme mineur ; un accord par blanche, à la noire {TEMPO}.",
             entrees, "Piano", TEMPO))

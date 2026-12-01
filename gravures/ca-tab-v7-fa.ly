@@ -21,8 +21,8 @@
   \new PianoStaff <<
     \new Lyrics = "noms"
     \new Lyrics = "positions"
-    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key f \major <a c' f'>1 <bes c' e'>1 <a c' f'>1 \bar "|"  <c' f' a'>1 <c' e' bes'>1 <c' f' a'>1 \bar "|"  <f' a' c''>1 <e' bes' c''>1 <f' a' c''>1 \bar "||" \key f \minor <aes' c'' f''>1 <bes' c'' e''>1 <aes' c'' f''>1 \bar "|"  <c' f' aes'>1 <c' e' bes'>1 <c' f' aes'>1 \bar "|"  <f' aes' c''>1 <e' bes' c''>1 <f' aes' c''>1 \bar "|." } }
-    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key f \major f,1 c1 f,1 \bar "|"  f,1 c1 f,1 \bar "|"  f,1 c1 f,1 \bar "||" \key f \minor f,1 c1 f,1 \bar "|"  f,1 c1 f,1 \bar "|"  f,1 c1 f,1 \bar "|." }
+    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key f \major <a' c'' f''>1 <bes' c'' e''>1 <a' c'' f''>1 \bar "|"  <c' f' a'>1 <c' e' bes'>1 <c' f' a'>1 \bar "|"  <f' a' c''>1 <e' bes' c''>1 <f' a' c''>1 \bar "||" \key f \minor <aes' c'' f''>1 <bes' c'' e''>1 <aes' c'' f''>1 \bar "|"  <c' f' aes'>1 <c' e' bes'>1 <c' f' aes'>1 \bar "|"  <f' aes' c''>1 <e' bes' c''>1 <f' aes' c''>1 \bar "|." } }
+    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key f \major f1 c1 f1 \bar "|"  f1 c1 f1 \bar "|"  f1 c1 f1 \bar "||" \key f \minor f1 c1 f1 \bar "|"  f1 c1 f1 \bar "|"  f1 c1 f1 \bar "|." }
     \context Lyrics = "noms" \lyricsto "md" { \markup \tiny \italic "fa majeur" _ _ _ _ _ _ _ _ \markup \tiny \italic "fa mineur" _ _ _ _ _ _ _ _ }
     \context Lyrics = "positions" \lyricsto "md" { \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ }
   >>

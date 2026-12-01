@@ -21,8 +21,8 @@
   \new PianoStaff <<
     \new Lyrics = "noms"
     \new Lyrics = "positions"
-    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key g \major <b d' g'>1 <c' d' fis'>1 <b d' g'>1 \bar "|"  <d' g' b'>1 <d' fis' c''>1 <d' g' b'>1 \bar "|"  <g' b' d''>1 <fis' c'' d''>1 <g' b' d''>1 \bar "||" \key g \minor <bes d' g'>1 <c' d' fis'>1 <bes d' g'>1 \bar "|"  <d' g' bes'>1 <d' fis' c''>1 <d' g' bes'>1 \bar "|"  <g' bes' d''>1 <fis' c'' d''>1 <g' bes' d''>1 \bar "|." } }
-    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key g \major g,1 d1 g,1 \bar "|"  g,1 d1 g,1 \bar "|"  g,1 d1 g,1 \bar "||" \key g \minor g,1 d1 g,1 \bar "|"  g,1 d1 g,1 \bar "|"  g,1 d1 g,1 \bar "|." }
+    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key g \major <b' d'' g''>1 <c'' d'' fis''>1 <b' d'' g''>1 \bar "|"  <d' g' b'>1 <d' fis' c''>1 <d' g' b'>1 \bar "|"  <g' b' d''>1 <fis' c'' d''>1 <g' b' d''>1 \bar "||" \key g \minor <bes' d'' g''>1 <c'' d'' fis''>1 <bes' d'' g''>1 \bar "|"  <d' g' bes'>1 <d' fis' c''>1 <d' g' bes'>1 \bar "|"  <g' bes' d''>1 <fis' c'' d''>1 <g' bes' d''>1 \bar "|." } }
+    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key g \major g1 d1 g1 \bar "|"  g1 d1 g1 \bar "|"  g1 d1 g1 \bar "||" \key g \minor g1 d1 g1 \bar "|"  g1 d1 g1 \bar "|"  g1 d1 g1 \bar "|." }
     \context Lyrics = "noms" \lyricsto "md" { \markup \tiny \italic "sol majeur" _ _ _ _ _ _ _ _ \markup \tiny \italic "sol mineur" _ _ _ _ _ _ _ _ }
     \context Lyrics = "positions" \lyricsto "md" { \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ }
   >>

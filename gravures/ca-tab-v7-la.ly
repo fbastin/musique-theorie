@@ -21,8 +21,8 @@
   \new PianoStaff <<
     \new Lyrics = "noms"
     \new Lyrics = "positions"
-    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key a \major <cis' e' a'>1 <d' e' gis'>1 <cis' e' a'>1 \bar "|"  <e' a' cis''>1 <e' gis' d''>1 <e' a' cis''>1 \bar "|"  <a cis' e'>1 <gis d' e'>1 <a cis' e'>1 \bar "||" \key a \minor <c' e' a'>1 <d' e' gis'>1 <c' e' a'>1 \bar "|"  <e' a' c''>1 <e' gis' d''>1 <e' a' c''>1 \bar "|"  <a c' e'>1 <gis d' e'>1 <a c' e'>1 \bar "|." } }
-    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key a \major a,1 e1 a,1 \bar "|"  a,1 e1 a,1 \bar "|"  a,1 e1 a,1 \bar "||" \key a \minor a,1 e1 a,1 \bar "|"  a,1 e1 a,1 \bar "|"  a,1 e1 a,1 \bar "|." }
+    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key a \major <cis' e' a'>1 <d' e' gis'>1 <cis' e' a'>1 \bar "|"  <e' a' cis''>1 <e' gis' d''>1 <e' a' cis''>1 \bar "|"  <a' cis'' e''>1 <gis' d'' e''>1 <a' cis'' e''>1 \bar "||" \key a \minor <c' e' a'>1 <d' e' gis'>1 <c' e' a'>1 \bar "|"  <e' a' c''>1 <e' gis' d''>1 <e' a' c''>1 \bar "|"  <a' c'' e''>1 <gis' d'' e''>1 <a' c'' e''>1 \bar "|." } }
+    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key a \major a1 e1 a1 \bar "|"  a1 e1 a1 \bar "|"  a1 e1 a1 \bar "||" \key a \minor a1 e1 a1 \bar "|"  a1 e1 a1 \bar "|"  a1 e1 a1 \bar "|." }
     \context Lyrics = "noms" \lyricsto "md" { \markup \tiny \italic "la majeur" _ _ _ _ _ _ _ _ \markup \tiny \italic "la mineur" _ _ _ _ _ _ _ _ }
     \context Lyrics = "positions" \lyricsto "md" { \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ }
   >>

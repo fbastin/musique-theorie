@@ -443,11 +443,15 @@ def degres(r):
 # ---------------------------------------------------------------------------
 # La basse seule à la main gauche ; à la main droite, trois sons serrés dont le
 # premier accord fixe le soprano : sa fondamentale (position d'octave), sa
-# tierce ou sa quinte. La tonique de la basse se place entre ré2 et do dièse 3
-# du modèle de hauteurs ; chaque autre note de la basse, d'un ton sous cette
-# tonique à une sixte majeure au-dessus.
-RE2, DO_DIESE3 = Note("D", 0, 2).hauteur, Note("C", 1, 3).hauteur
+# tierce ou sa quinte. La basse reste dans l'octave sous le do central : sa
+# tonique entre do3 et si3 du modèle de hauteurs (C3 à B3, le do central étant
+# C4). Chaque autre note de la basse se place d'un ton sous cette tonique à
+# une sixte majeure au-dessus, si la dominante y reste sous le do central ; sinon,
+# d'une sixte majeure sous la tonique à un ton au-dessus : la basse descend
+# vers IV et V au lieu de monter.
+DO3, SI3 = Note("C", 0, 3).hauteur, Note("B", 0, 3).hauteur
 MI3, SI5 = Note("E", 0, 3).hauteur, Note("B", 0, 5).hauteur
+DO4, DO5 = Note("C", 0, 4).hauteur, Note("C", 0, 5).hauteur
 POSITIONS = ["position d'octave", "position de tierce", "position de quinte"]
 
 
@@ -457,8 +461,10 @@ def placer_a(note, bas, haut):
 
 
 def basse_clavier(ton, c):
-    t = placer_a(tonique(ton), RE2, DO_DIESE3).hauteur
-    return placer_a(membres(ton, c)[c.position], t - 2, t + 9)
+    t = placer_a(tonique(ton), DO3, SI3).hauteur
+    if t + 7 <= SI3:
+        return placer_a(membres(ton, c)[c.position], t - 2, t + 9)
+    return placer_a(membres(ton, c)[c.position], t - 9, t + 2)
 
 
 def possibles_clavier(ton, c, apres_septieme=False):
@@ -527,13 +533,13 @@ def realiser_clavier(ton, enchainement, position=0):
     La réalisation en style clavier : chaque accord est un tuple (basse, voix 1,
     voix 2, voix 3). Le premier accord est complet et serré, avec au soprano sa
     fondamentale (position 0, d'octave), sa tierce (1) ou sa quinte (2), la
-    voix la plus grave entre la3 et sol dièse 4 du modèle de hauteurs.
+    voix la plus grave entre do4, le do central, et si4 : la main droite
+    commence au do central ou au-dessus.
     """
     chiffres = lire(enchainement)
     c0, m0 = chiffres[0], membres(ton, chiffres[0])
-    la3, la4 = Note("A", 0, 3).hauteur, Note("A", 0, 4).hauteur
     departs = [t for t in possibles_clavier(ton, c0)
-               if meme_nom(t[2], m0[position]) and la3 <= t[0].hauteur < la4
+               if meme_nom(t[2], m0[position]) and DO4 <= t[0].hauteur < DO5
                and all(any(meme_nom(x, y) for x in t) for y in m0[:3])]
     b0 = basse_clavier(ton, c0)
     chemins = {t: (penalite_clavier(ton, c0, t), [(b0,) + t]) for t in departs}
@@ -611,8 +617,8 @@ FORMULES = {**AUTRES, **FORMULES_ECOUTE, **FORMULES_COURANTES}
 # réalisation doit donner exactement.
 CLAVIER_ATTENDU = {
     (DO_MAJEUR, "I V7 I", 0): ["C3 E4 G4 C5", "G3 F4 G4 B4", "C3 E4 G4 C5"],
-    (LA_MAJEUR, "I V7 I", 0): ["A2 C#4 E4 A4", "E3 D4 E4 G#4", "A2 C#4 E4 A4"],
-    (LA_MINEUR, "I V7 I", 0): ["A2 C4 E4 A4", "E3 D4 E4 G#4", "A2 C4 E4 A4"],
+    (LA_MAJEUR, "I V7 I", 0): ["A3 C#4 E4 A4", "E3 D4 E4 G#4", "A3 C#4 E4 A4"],
+    (LA_MINEUR, "I V7 I", 0): ["A3 C4 E4 A4", "E3 D4 E4 G#4", "A3 C4 E4 A4"],
     (DO_MAJEUR, "I IV V I", 0): ["C3 E4 G4 C5", "F3 F4 A4 C5", "G3 D4 G4 B4", "C3 E4 G4 C5"],
     (DO_MAJEUR, "I IV V I", 1): ["C3 G4 C5 E5", "F3 A4 C5 F5", "G3 G4 B4 D5", "C3 G4 C5 E5"],
     (DO_MAJEUR, "I IV V I", 2): ["C3 C4 E4 G4", "F3 C4 F4 A4", "G3 B3 D4 G4", "C3 C4 E4 G4"],

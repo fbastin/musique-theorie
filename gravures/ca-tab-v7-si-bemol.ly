@@ -21,8 +21,8 @@
   \new PianoStaff <<
     \new Lyrics = "noms"
     \new Lyrics = "positions"
-    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key bes \major <d' f' bes'>1 <ees' f' a'>1 <d' f' bes'>1 \bar "|"  <f' bes' d''>1 <f' a' ees''>1 <f' bes' d''>1 \bar "|"  <bes d' f'>1 <a ees' f'>1 <bes d' f'>1 \bar "||" \key bes \minor <des' f' bes'>1 <ees' f' a'>1 <des' f' bes'>1 \bar "|"  <f' bes' des''>1 <f' a' ees''>1 <f' bes' des''>1 \bar "|"  <bes des' f'>1 <a ees' f'>1 <bes des' f'>1 \bar "|." } }
-    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key bes \major bes,1 f1 bes,1 \bar "|"  bes,1 f1 bes,1 \bar "|"  bes,1 f1 bes,1 \bar "||" \key bes \minor bes,1 f1 bes,1 \bar "|"  bes,1 f1 bes,1 \bar "|"  bes,1 f1 bes,1 \bar "|." }
+    \new Staff = "haut" { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "md" { \key bes \major <d' f' bes'>1 <ees' f' a'>1 <d' f' bes'>1 \bar "|"  <f' bes' d''>1 <f' a' ees''>1 <f' bes' d''>1 \bar "|"  <bes' d'' f''>1 <a' ees'' f''>1 <bes' d'' f''>1 \bar "||" \key bes \minor <des' f' bes'>1 <ees' f' a'>1 <des' f' bes'>1 \bar "|"  <f' bes' des''>1 <f' a' ees''>1 <f' bes' des''>1 \bar "|"  <bes' des'' f''>1 <a' ees'' f''>1 <bes' des'' f''>1 \bar "|." } }
+    \new Staff { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key bes \major bes1 f1 bes1 \bar "|"  bes1 f1 bes1 \bar "|"  bes1 f1 bes1 \bar "||" \key bes \minor bes1 f1 bes1 \bar "|"  bes1 f1 bes1 \bar "|"  bes1 f1 bes1 \bar "|." }
     \context Lyrics = "noms" \lyricsto "md" { \markup \tiny \italic "si bémol majeur" _ _ _ _ _ _ _ _ \markup \tiny \italic "si bémol mineur" _ _ _ _ _ _ _ _ }
     \context Lyrics = "positions" \lyricsto "md" { \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ \markup \tiny \italic "octave" _ _ \markup \tiny \italic "tierce" _ _ \markup \tiny \italic "quinte" _ _ }
   >>

@@ -17,7 +17,7 @@
 \score {
   \new PianoStaff <<
     \new Staff { \clef treble \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key c \major <e' g' c''>1^\markup \small \italic \concat { "do" " " "majeur" } <f' g' b'>1 <e' g' c''>1 \bar "||" \key a \major <cis' e' a'>1^\markup \small \italic \concat { "la" " " "majeur" } <d' e' gis'>1 <cis' e' a'>1 \bar "||" \key a \minor <c' e' a'>1^\markup \small \italic \concat { "la" " " "mineur" } <d' e' gis'>1 <c' e' a'>1 \bar "|." }
-    \new Staff = "bas" { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "basse" { \key c \major c1 g1 c1 \bar "||" \key a \major a,1 e1 a,1 \bar "||" \key a \minor a,1 e1 a,1 \bar "|." } }
+    \new Staff = "bas" { \clef bass \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \new Voice = "basse" { \key c \major c1 g1 c1 \bar "||" \key a \major a1 e1 a1 \bar "||" \key a \minor a1 e1 a1 \bar "|." } }
     \new Lyrics \lyricsto "basse" { \markup "I" \markup \concat { "V" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "7" } } \markup "I" \markup "I" \markup \concat { "V" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "7" } } \markup "I" \markup "I" \markup \concat { "V" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "7" } } \markup "I" }
   >>
   \layout {

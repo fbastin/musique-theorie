@@ -125,13 +125,13 @@ Expériences à faire au synthétiseur de slashbin.net :\\
 \section{Avant-propos}
 
 Une note est une \textbf{fréquence}, un intervalle un \textbf{rapport} entre
-deux fréquences. Mesurées ainsi, douze quintes ne font pas tout à fait sept
+deux fréquences. Mesurées ainsi, douze quintes dépassent un peu sept
 octaves --- l'écart est le \emph{comma} ---, et le piano doit s'en accommoder.
 Ces notions débordent le programme de matières théoriques de l'École de musique
 Vincent-d'Indy, qui n'en retient que le diapason, au niveau 3.
 
-Chaque idée se vérifie à l'oreille au \synth{} de slashbin.net. Les encadrés à
-filet rouge proposent ces expériences ; la plupart sont réunies à la
+Chaque idée se vérifie à l'oreille au \synth{} de slashbin.net. Des encadrés proposent ces
+expériences ; la plupart sont réunies à la
 section~\ref{sec:synth}, qui présente aussi les commandes du synthétiseur.
 
 \begin{remarque}
@@ -447,7 +447,8 @@ alors que la tierce juste de la série des harmoniques, 5/4, n'en vaut que
 mineur : $\tfrac98 \div \tfrac{10}9 = \tfrac{81}{80}$.
 
 La tierce pythagoricienne, trop large, sonne dure ; c'est pourquoi la musique
-médiévale, accordée par quintes, tenait la tierce pour une dissonance. Quand
+médiévale, accordée par quintes, tenait la tierce, au mieux, pour une
+consonance imparfaite. Quand
 la Renaissance en a fait le cœur de l'harmonie, il a fallu choisir : des
 quintes justes ou des tierces justes. On ne peut avoir les deux.
 
@@ -502,11 +503,11 @@ pythagoricien seulement.}
 \label{sec:egal}
 
 Le tempérament égal partage l'octave en \textbf{douze demi-tons égaux}. Le
-demi-ton est le nombre qui, multiplié douze fois par lui-même, donne 2 :
+demi-ton est le nombre qui, élevé à la puissance douze, donne 2 :
 \[
   \sqrt[12]{2} = 2^{1/12} \approx \demiTon .
 \]
-Monter d'un demi-ton multiplie la fréquence par \demiTon ; de $n$ demi-tons,
+Monter d'un demi-ton multiplie la fréquence par \demiTon{} ; de $n$ demi-tons,
 par $2^{n/12}$. Le la3 étant à 440~Hz, la note située $n$ demi-tons plus haut
 (ou plus bas, pour $n$ négatif) vibre à
 \[
@@ -550,7 +551,7 @@ fois, entre 50 et 2000~Hz. Ses commandes :
   \item le bouton \touche{Démarrer}, qui lance le son après un réglage au
     curseur ; une touche du clavier le lance d'elle-même ;
   \item les boutons \touche{$-$} et \touche{$+$} de la fréquence, qui la
-    divisent ou la multiplient par \demiTon : ils descendent ou montent d'un
+    divisent ou la multiplient par \demiTon{} : ils descendent ou montent d'un
     demi-ton tempéré ;
   \item le choix de l'onde --- \touche{Sinusoïdale}, \touche{Triangulaire},
     \touche{Carrée}, \touche{Dent de scie} --- et un oscilloscope qui la

@@ -570,31 +570,40 @@ def membre_au_soprano(ton, c, accord):
 # ---------------------------------------------------------------------------
 # Les enchaînements du guide
 # ---------------------------------------------------------------------------
-# Des enchaînements courants, avec la cadence qui termine chacun ; ceux des
-# exemples et des exercices s'y ajoutent. Tous sont réalisés et relus dans les
-# trente tonalités.
+# Des enchaînements courants : une formule par cadence, celles qui concluent,
+# puis celles qui suspendent.
 FORMULES_COURANTES = {
     "I IV V7 I": "parfaite",
+    "I V I6": "imparfaite",
+    "I IV I": "plagale",
+    "I IV V": "demi",
+    "I IV V7 VI": "rompue",
+}
+# L'exercice d'écoute : six enchaînements à distinguer à l'oreille, deux à
+# deux semblables.
+FORMULES_ECOUTE = {
+    "I IV V7 I": "parfaite",
+    "I IV V7 VI": "rompue",
     "II6 I64 V7 I": "parfaite",
-    "I IV V VI": "rompue",
-    "II6 I64 V VI": "rompue",
+    "II6 I64 V7 VI": "rompue",
     "I IV II6 V": "demi",
     "I II6 V I6": "imparfaite",
 }
+# Ceux des exemples et des exercices s'y ajoutent. Tous sont réalisés et relus
+# dans les trente tonalités.
 AUTRES = {
     "I V": "demi",
-    "I IV V": "demi",
     "I II6 V": "demi",
     "I II6 I64 V": "demi",
     "I IV V I": "parfaite",
     "I V7 I": "parfaite",
     "I II6 V I": "parfaite",
     "II6 I64 V I": "parfaite",
-    "I V I6": "imparfaite",
-    "I IV I": "plagale",
-    "I IV V7 VI": "rompue",
+    "I IV V VI": "rompue",
+    "II6 I64 V VI": "rompue",
     "IV V": "demi",
 }
+FORMULES = {**AUTRES, **FORMULES_ECOUTE, **FORMULES_COURANTES}
 
 # Le style clavier : I–V7–I en position d'octave, en do majeur, en la majeur et
 # en la mineur, et I–IV–V–I en do majeur dans les trois positions. La basse,
@@ -619,6 +628,7 @@ def ton(txt, mode):
 SOL_MAJEUR, RE_MAJEUR, FA_MAJEUR = ton("G4", "majeur"), ton("D4", "majeur"), ton("F4", "majeur")
 SIB_MAJEUR, RE_MINEUR, MI_MINEUR = ton("Bb4", "majeur"), ton("D4", "mineur"), ton("E4", "mineur")
 DO_MINEUR = ton("C4", "mineur")
+SOL_MINEUR, SI_MINEUR, MIB_MAJEUR = ton("G4", "mineur"), ton("B4", "mineur"), ton("Eb4", "majeur")
 
 PHRASE = [Exemple(DO_MAJEUR, "I IV V", "demi-cadence"),
           Exemple(DO_MAJEUR, "I IV V7 I", "cadence parfaite")]
@@ -638,6 +648,7 @@ PREPARER = [Exemple(DO_MAJEUR, "I II6 V I", "")]
 QUARTE_SIXTE = [Exemple(DO_MAJEUR, "II6 I64 V I", "vers V"),
                 Exemple(DO_MAJEUR, "II6 I64 V7 I", "vers V7")]
 COURANTES_RE = [Exemple(RE_MAJEUR, f) for f in FORMULES_COURANTES]
+ECOUTE_RE = [Exemple(RE_MAJEUR, f) for f in FORMULES_ECOUTE]
 DISPOSITION = [Exemple(DO_MAJEUR, "I IV V7 I", "do majeur"),
                Exemple(SIB_MAJEUR, "I IV V7 I", "si bémol majeur"),
                Exemple(RE_MINEUR, "I IV V7 I", "ré mineur")]
@@ -664,14 +675,21 @@ REALISER = [
     Exemple(RE_MINEUR, "II6 I64 V VI"),
     Exemple(FA_MAJEUR, "I II6 V I6"),
 ]
-# Exercice 3 : à l'oreille, dans le fichier MusicXML.
+# Exercice 3 : à l'oreille, dans le fichier MusicXML. Chacun des six
+# enchaînements de l'écoute deux fois, en majeur et en mineur, dans le désordre.
 ECOUTER = [
     Exemple(SOL_MAJEUR, "II6 I64 V7 I"),
-    Exemple(RE_MINEUR, "I IV V VI"),
+    Exemple(RE_MINEUR, "I IV V7 VI"),
     Exemple(FA_MAJEUR, "I II6 V I6"),
     Exemple(MI_MINEUR, "I IV II6 V"),
-    Exemple(SIB_MAJEUR, "I IV I"),
-    Exemple(LA_MINEUR, "I IV V7 I"),
+    Exemple(SIB_MAJEUR, "I IV V7 I"),
+    Exemple(LA_MINEUR, "II6 I64 V7 VI"),
+    Exemple(RE_MAJEUR, "I IV V7 VI"),
+    Exemple(DO_MINEUR, "II6 I64 V7 I"),
+    Exemple(LA_MAJEUR, "I IV II6 V"),
+    Exemple(SOL_MINEUR, "I II6 V I6"),
+    Exemple(MIB_MAJEUR, "II6 I64 V7 VI"),
+    Exemple(SI_MINEUR, "I IV V7 I"),
 ]
 
 
@@ -773,7 +791,7 @@ def verifier_clavier(r, p):
 def verifier():
     for ton_ in toutes_les_tonalites():
         dessins = {}
-        for enchainement, attendu in list(FORMULES_COURANTES.items()) + list(AUTRES.items()):
+        for enchainement, attendu in FORMULES.items():
             r = realiser(ton_, enchainement)
             verifier_realisation(r, attendu)
             dessins[enchainement] = degres(r)
@@ -833,8 +851,11 @@ def verifier():
                (RECONNAITRE, ["parfaite", "imparfaite", "plagale", "rompue", "demi",
                               "parfaite"]),
                (REALISER, ["rompue", "imparfaite"]),
-               (ECOUTER, ["parfaite", "rompue", "imparfaite", "demi", "plagale",
-                          "parfaite"]))
+               (COURANTES_RE, list(FORMULES_COURANTES.values())),
+               (ECOUTE_RE, list(FORMULES_ECOUTE.values())),
+               (ECOUTER, ["parfaite", "rompue", "imparfaite", "demi", "parfaite",
+                          "rompue", "rompue", "parfaite", "demi", "imparfaite",
+                          "rompue", "parfaite"]))
     for groupe, noms in groupes:
         assert [classer(e.ton, realisation(e).accords) for e in groupe] == noms
     verifier_clavier(realiser_clavier(*REALISER_CLAVIER), REALISER_CLAVIER[2])
@@ -1036,6 +1057,9 @@ FIGURES = {
     "ca-quarte-sixte": figure_quarte_sixte,
     "ca-courantes-1": lambda: figure(COURANTES_RE[:3], espacement=1.3),
     "ca-courantes-2": lambda: figure(COURANTES_RE[3:], espacement=1.3),
+    "ca-ecoute-1": lambda: figure(ECOUTE_RE[:2], espacement=1.3),
+    "ca-ecoute-2": lambda: figure(ECOUTE_RE[2:4], espacement=1.3),
+    "ca-ecoute-3": lambda: figure(ECOUTE_RE[4:], espacement=1.3),
     "ca-disposition": lambda: figure(DISPOSITION, espacement=1.3),
     "ca-paralleles": lambda: systeme([FAUTIF, realiser(DO_MAJEUR, "IV V")],
                                      dessus=["fautif", "correct"]),
@@ -1205,10 +1229,13 @@ def ecrire_reponses():
         r = realisation(e)
         l.append(rf"  \item {tex_enchainement(r)}~: {NOMS[classer(e.ton, r.accords)]}.")
     l.append(r"\end{enumerate}")
-    l.append(r"\textbf{Écouter.} " + "~; ".join(
-        rf"{k}~: {tex_enchainement(realisation(e))}, en {nom_ton(e.ton)}"
-        rf" ({NOMS[classer(e.ton, realisation(e).accords)]})"
-        for k, e in enumerate(ECOUTER, start=1)) + ".")
+    l.append(r"\textbf{Écouter.}")
+    l.append(r"\begin{enumerate}[leftmargin=*, itemsep=1pt]")
+    for e in ECOUTER:
+        r = realisation(e)
+        l.append(rf"  \item {tex_enchainement(r)}, en {nom_ton(e.ton)}~: "
+                 rf"{NOMS[classer(e.ton, r.accords)]}.")
+    l.append(r"\end{enumerate}")
     chemin = os.path.join(DIR_LY, "cadences-reponses.tex")
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(ENTETE_TEX + "\n".join(l) + "\n")
@@ -1264,6 +1291,10 @@ def ecrire_musicxml():
     for (ton_, enchainement, p) in CLAVIER_ATTENDU:
         r = realiser_clavier(ton_, enchainement, p)
         entrees.append(entree(f"style clavier, {nom_ton(ton_)} ({enchainement}), {POSITIONS[p]}", r))
+    # L'exercice d'écoute : ses six enchaînements, nommés, puis ses douze écoutes.
+    for e in ECOUTE_RE:
+        r = realisation(e)
+        entrees.append(entree(f"{NOMS[classer(e.ton, r.accords)]}, {nom_ton(e.ton)} ({e.enchainement})", r))
     for k, e in enumerate(ECOUTER, start=1):
         entrees.append(entree(f"Écoute {k}", realisation(e)))
     chemin = os.path.join(RACINE, "cadences.musicxml")
@@ -1272,7 +1303,7 @@ def ecrire_musicxml():
             "Les cadences",
             "Les enchaînements du guide à quatre voix, deux par main ; les exemples du "
             "style clavier, trois sons à la main droite ; puis les six enchaînements de "
-            f"l'exercice d'écoute ; un accord par blanche, à la noire {TEMPO}.",
+            f"l'exercice d'écoute, en ré majeur, et ses douze écoutes ; un accord par blanche, à la noire {TEMPO}.",
             entrees, "Piano", TEMPO))
     return chemin
 

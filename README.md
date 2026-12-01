@@ -57,7 +57,7 @@ partitions :
 - `interpretation.musicxml` — *Au clair de la lune* sous chaque articulation, accent cumulé avec le point compris, nuance et mouvement, un ritardando suivi d'un a tempo, puis les reprises, les signes de répétition joués en toutes notes et les exercices du guide d'interprétation
 - `tonalites.musicxml` — do majeur, son relatif et son homonyme, deux modulations et un accord pivot, une mélodie transposée, les sept modes sur les touches blanches puis sur ré
 - `accords.musicxml` — les accords des gravures du guide des accords, puis ceux de son exercice, une ronde chacun
-- `cadences.musicxml` — les enchaînements du guide à quatre voix, deux par main, sur une grande portée de piano, un accord par blanche, puis les exemples du style clavier (I–V7–I en do majeur, la majeur et la mineur, I–IV–V–I dans les trois positions) et les six enchaînements de l'exercice d'écoute, sans leur nom
+- `cadences.musicxml` — les enchaînements du guide à quatre voix, deux par main, sur une grande portée de piano, un accord par blanche, puis les exemples du style clavier (I–V7–I en do majeur, la majeur et la mineur, I–IV–V–I dans les trois positions), enfin les six enchaînements de l'exercice d'écoute, en ré majeur, et ses douze écoutes, chacun en majeur et en mineur, sans leur nom
 - `cadences-tonalites.musicxml` — I–IV–V–I, I–IV–V7–I et I–V7–I en style clavier, position d'octave, dans les trente tonalités, chaque majeur suivi de son homonyme mineur
 
 Chaque gamme y figure en clé de sol, montante puis descendante, avec son

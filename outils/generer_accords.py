@@ -18,6 +18,7 @@ tonalités majeures et mineures avant toute écriture.
 """
 
 import os
+import re
 import sys
 from collections import namedtuple
 from fractions import Fraction
@@ -25,7 +26,7 @@ from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from gammes import LETTRES, TONALITES, Note, gamme, note_de
-from generer import DIR_LY, PREAMBULE, RACINE, ecrire
+from generer import DIR_LY, PREAMBULE, PREAMBULE_REF, RACINE, _lily_tonique, ecrire
 from intervalles import abrege, analyser, au_dessus
 import musicxml
 
@@ -119,6 +120,15 @@ def lignes_supplementaires(notes):
     """Ce qui dépasse la portée en clé de sol (mi3 à fa4), en demi-tons."""
     bas, haut = Note("E", 0, 4).hauteur, Note("F", 0, 5).hauteur
     return sum(max(0, bas - x.hauteur) + max(0, x.hauteur - haut) for x in notes)
+
+
+def lignes_a_ajouter(note, cle="treble"):
+    """Les lignes supplémentaires d'une note. En clé de sol, do4 en a une, la3
+    deux, sol3 aussi ; la5 en a une, do6 deux, ré6 aussi. En clé de fa, do4 en
+    a une, mi4 deux ; mi2 en a une, do2 deux."""
+    pas = note.idx + 7 * (note.octave - 4)   # do4 = 0 ; sol : mi4 = 2, fa5 = 10
+    bas, haut = (2, 10) if cle == "treble" else (-10, -2)   # fa : sol2, la3
+    return max(0, (bas - pas) // 2, (pas - haut) // 2)
 
 
 def placer(notes):
@@ -304,7 +314,8 @@ SUFFIXES = {"accord parfait majeur": "", "accord parfait mineur": "m",
             "accord de quinte diminuée": "°", "accord de quinte augmentée": "+",
             "septième de dominante": "7", "septième diminuée": "°7",
             "septième de sensible": "m7b5"}
-ALT_SYMBOLE = {-1: "b", 0: "", 1: "#"}
+# Le double dièse : la sensible de ré dièse, sol dièse et la dièse mineurs.
+ALT_SYMBOLE = {-2: "bb", -1: "b", 0: "", 1: "#", 2: "##"}
 
 
 def lettre(note):
@@ -357,6 +368,82 @@ def verifier_symboles():
 def accord_exercice(item):
     notes = renverser(sur_degre(item.ton, item.degre, item.sons), item.position)
     return placer(ecarter(notes) if item.large else notes)
+
+
+# ---------------------------------------------------------------------------
+# Les accords des trente tonalités
+# ---------------------------------------------------------------------------
+def tonalites_du_mode(mode):
+    """
+    (armure, tonalité) des quinze tonalités d'un mode, dans l'ordre du cycle
+    des quintes, comme les tableaux des cadences : sans altération, les
+    dièses, puis les bémols.
+    """
+    rang = 1 if mode == "majeur" else 2
+    return [(t[0], Ton(note_de(t[rang], 4), mode))
+            for t in sorted(TONALITES, key=lambda t: (t[0] < 0, abs(t[0])))]
+
+
+def accords_de(ton):
+    """
+    Les accords de trois sons des sept degrés, puis la septième de dominante et
+    l'accord de quatre sons du septième degré : la septième de sensible en
+    majeur, la septième diminuée en mineur. Tous à une même octave, celle qui
+    les garde au plus près de la portée : ils montent avec la gamme. D'abord le
+    moins de lignes supplémentaires pour la note la plus éloignée, puis pour
+    l'ensemble des notes.
+    """
+    accords = accords_des_degres(ton) + [septieme_de_dominante(ton), sur_degre(ton, 7, 4)]
+
+    def debord(d):
+        lignes = [lignes_a_ajouter(octavier(x, d)) for a in accords for x in a]
+        return (max(lignes), sum(lignes),
+                sum(lignes_supplementaires([octavier(x, d) for x in a]) for a in accords), abs(d))
+    decalage = min(range(-2, 3), key=debord)
+    return [[octavier(x, decalage) for x in a] for a in accords]
+
+
+def chiffres_de(ton):
+    """I à VII, puis V7 et VII7."""
+    return [(r, "") for r in ROMAINS] + [("V", "7"), ("VII", "7")]
+
+
+def nom_gravure_ton(ton):
+    """a-ton-maj-c, a-ton-min-fd : la tonique en lettre, d pour dièse, b pour bémol."""
+    suffixe = {-1: "b", 0: "", 1: "d"}[ton.tonique.alt]
+    return f"a-ton-{ton.mode[:3]}-{ton.tonique.lettre.lower()}{suffixe}"
+
+
+# ---------------------------------------------------------------------------
+# Les arpèges : l'accord de tonique, V7 et, en mineur, VII7
+# ---------------------------------------------------------------------------
+# (degré, nombre de sons, nom de fichier) des arpèges de chaque mode : la
+# septième diminuée est celle du mineur.
+ARPEGES = {"majeur": [(1, 3, "i"), (5, 4, "v7")],
+           "mineur": [(1, 3, "i"), (5, 4, "v7"), (7, 4, "vii7")]}
+CLES = [("treble", ""), ("bass", "-fa")]
+
+
+def arpege(ton, degre, sons, cle="treble"):
+    """
+    L'accord du degré, égrené sur deux octaves depuis sa fondamentale, en
+    montant puis en descendant : 13 notes pour trois sons, 17 pour quatre. À
+    l'octave qui demande le moins de lignes supplémentaires dans la clé.
+    """
+    pile = sur_degre(ton, degre, sons)
+    montee = [octavier(pile[k % sons], k // sons) for k in range(2 * sons + 1)]
+    notes = montee + montee[-2::-1]
+
+    def debord(d):
+        lignes = [lignes_a_ajouter(octavier(x, d), cle) for x in notes]
+        return (max(lignes), sum(lignes), abs(d))
+    decalage = min(range(-4, 4), key=debord)
+    return [octavier(x, decalage) for x in notes]
+
+
+def nom_gravure_arpege(ton, fichier, suffixe_cle=""):
+    """a-arp-maj-c-i, a-arp-min-fd-vii7-fa."""
+    return nom_gravure_ton(ton).replace("a-ton-", "a-arp-") + f"-{fichier}{suffixe_cle}"
 
 
 # ---------------------------------------------------------------------------
@@ -528,6 +615,48 @@ def verifier():
     natures = {analyser_accord(accord_exercice(i)).nature for i in EXERCICE}
     assert len(natures) >= 5
 
+    # Les accords des trente tonalités : quinze par mode, chaque tonique une
+    # fois, do (la) d'abord, puis les dièses, puis les bémols.
+    for mode in ("majeur", "mineur"):
+        tons = tonalites_du_mode(mode)
+        assert len({(t.tonique.lettre, t.tonique.alt) for _, t in tons}) == 15
+        armures = [k for k, _ in tons]
+        assert armures == list(range(8)) + list(range(-1, -8, -1))
+        for k, ton in tons:
+            accords = accords_de(ton)
+            # Ce que l'analyse lit sous chaque accord : la fondamentale de
+            # chaque degré, en position fondamentale, puis V7 et VII7.
+            for (romain, chiff), notes in zip(chiffres_de(ton), accords):
+                a = analyser_accord(notes)
+                assert a.nature is not None and a.position == 0
+                assert chiffre(ton, notes) == (romain, chiff), (nom_ton(ton), romain)
+            septiemes = [analyser_accord(x).nature for x in accords[7:]]
+            assert septiemes == ["septième de dominante",
+                                 "septième de sensible" if mode == "majeur" else "septième diminuée"]
+            # Les accords montent avec la gamme, sans jamais demander plus
+            # de deux lignes supplémentaires.
+            basses = [x[0].hauteur for x in accords[:7]]
+            assert basses == sorted(basses)
+            assert max(lignes_a_ajouter(x) for a in accords for x in a) <= 2, nom_ton(ton)
+
+            # Les arpèges : les notes de l'accord seules, de la fondamentale à
+            # deux octaves au-dessus et retour. Deux octaves couvrent quinze
+            # lignes et interlignes : mi4–mi6 en clé de sol, sol2–sol4 en clé
+            # de fa demandent trois lignes supplémentaires, jamais plus.
+            for degre, sons, _ in ARPEGES[mode]:
+                pile = sur_degre(ton, degre, sons)
+                for cle, _ in CLES:
+                    notes = arpege(ton, degre, sons, cle)
+                    assert len(notes) == 4 * sons + 1
+                    assert {(x.lettre, x.alt) for x in notes} == {(x.lettre, x.alt) for x in pile}
+                    assert (notes[0].lettre, notes[0].alt) == (pile[0].lettre, pile[0].alt)
+                    assert notes[-1].hauteur == notes[0].hauteur
+                    assert notes[2 * sons].hauteur - notes[0].hauteur == 24
+                    haut = [x.hauteur for x in notes[:2 * sons + 1]]
+                    assert haut == sorted(haut) and len(set(haut)) == len(haut)
+                    assert max(lignes_a_ajouter(x, cle) for x in notes) <= 3, (nom_ton(ton), degre, cle)
+            # L'arpège de V7 est le même en majeur et en mineur, sur une même tonique.
+
 
 # ---------------------------------------------------------------------------
 # Gravures
@@ -559,11 +688,13 @@ def syllabe(texte):
 
 
 def portee_accords(accords, rangees, dessus=None, barres=False, coupure=None,
-                   espacement=2.4):
+                   espacement=2.4, barre_apres=None):
     """
     Des accords en rondes, sur une portée en clé de sol sans armure, chacun
     légendé en dessous : une rangée de paroles par ligne de légendes. `dessus` :
     un texte au-dessus de chaque accord (les numéros de l'exercice).
+    `barre_apres` : le nombre d'accords après lesquels une barre sépare les
+    suivants.
     """
     corps = []
     for i, a in enumerate(accords):
@@ -574,7 +705,7 @@ def portee_accords(accords, rangees, dessus=None, barres=False, coupure=None,
         if i < len(accords) - 1:
             if coupure and i == coupure - 1:
                 corps.append(r'\bar "|" \break' if barres else r'\bar "" \break')
-            elif barres:
+            elif barres or i + 1 == barre_apres:
                 corps.append(r'\bar "|"')
     paroles = "\n".join(r"    \addlyrics { %s }" % " ".join(syllabe(t) for t in r)
                         for r in rangees)
@@ -696,6 +827,82 @@ def figure_exercice(debut, fin):
                           barres=True, espacement=2.6)
 
 
+ABREGES_SEPTIEMES = {"septième de dominante": "dom.", "septième de sensible": "sens.",
+                     "septième diminuée": "dim."}
+
+
+def nature_markup(nature):
+    """M, m, dim., aug. ; 7e dom., 7e sens., 7e dim. pour les septièmes."""
+    if nature in ABREGES_NATURES:
+        return ABREGES_NATURES[nature]
+    return r'\markup \concat { "7" \super "e" " %s" }' % ABREGES_SEPTIEMES[nature]
+
+
+# Les altérations du symbole, en glyphes de LilyPond, à la hauteur des lettres.
+GLYPHES = {"#": r"\raise #0.7 \fontsize #-5 \sharp",
+           "##": r"\raise #0.35 \fontsize #-4 \doublesharp",
+           "b": r"\raise #0.25 \fontsize #-5 \flat",
+           "bb": r"\raise #0.25 \fontsize #-5 \doubleflat"}
+
+
+def symbole_markup(txt):
+    """« F#m7b5 » : la lettre, son altération en glyphe, puis la nature."""
+    lettre_, alt, suffixe = re.fullmatch(r"([A-G])(##|#|bb|b)?(.*)", txt).groups()
+    parties = ['"%s"' % lettre_]
+    if alt:
+        parties.append(GLYPHES[alt])
+    for morceau in re.split(r"(b)", suffixe):
+        if morceau == "b":
+            parties.append(GLYPHES["b"])
+        elif morceau:
+            parties.append('"%s"' % morceau)
+    return r"\markup \concat { %s }" % " ".join(parties)
+
+
+def figure_ton(ton):
+    """Les accords d'une tonalité : chiffre, nature et symbole sous chacun."""
+    accords = accords_de(ton)
+    return portee_accords(
+        accords,
+        [[chiffre_markup(r, c) for r, c in chiffres_de(ton)],
+         [nature_markup(analyser_accord(a).nature) for a in accords],
+         [symbole_markup(symbole(a)) for a in accords]],
+        barre_apres=7, espacement=2.2)
+
+
+def figure_arpege(armure, ton, degre, sons, cle):
+    """
+    Un arpège, comme les gammes gravées du guide des gammes : sous l'armure de
+    sa tonalité, à la largeur d'une demi-colonne, la dernière note tenue.
+    Chaque altération étrangère à l'armure est répétée devant chaque note.
+    Les dix-sept notes d'un accord de quatre sons ne tiennent pas sur une
+    ligne (jusqu'à 304 pt pour 224 à la taille des gammes, en la dièse
+    mineur) : la montée occupe la première, la descente la seconde.
+    """
+    notes = arpege(ton, degre, sons, cle)
+    sommet = 2 * sons
+    morceaux = []
+    for i, x in enumerate(notes):
+        morceaux.append(x.lily() + ("4" if i == 0 else "1" if i == len(notes) - 1 else ""))
+        if sons == 4 and i == sommet:
+            morceaux.append(r'\bar "" \break')
+    corps = " ".join(morceaux)
+    mode = "major" if ton.mode == "majeur" else "minor"
+    return r"""\score {
+  \new Staff {
+    \accidentalStyle forget
+    \clef %s
+    \key %s \%s
+    \omit Staff.TimeSignature
+    \cadenzaOn
+    %s
+    \bar "|."
+  }
+  \layout { }
+}
+""" % (cle, _lily_tonique(armure, mode), mode, corps)
+
+
 FIGURES = {
     "a-tierces": figure_tierces,
     "a-natures": figure_natures,
@@ -712,8 +919,26 @@ FIGURES = {
 
 
 def ecrire_gravures():
-    return [ecrire(nom, fabrique(), preambule=PREAMBULE_ACCORDS)
-            for nom, fabrique in FIGURES.items()]
+    figures = dict(FIGURES)
+    for mode in ("majeur", "mineur"):
+        for _, ton in tonalites_du_mode(mode):
+            figures[nom_gravure_ton(ton)] = lambda ton=ton: figure_ton(ton)
+    chemins = [ecrire(nom, fabrique(), preambule=PREAMBULE_ACCORDS)
+               for nom, fabrique in figures.items()]
+    # Les arpèges, au format des planches de gammes, mais à la taille de portée
+    # ordinaire de LilyPond (20, non 24) : à 24, une tonalité mineure et ses
+    # cinq lignes de portée prenaient une page entière.
+    ref = (PREAMBULE_REF.replace("outils/generer.py", "outils/generer_accords.py")
+           .replace("#(set-global-staff-size 24)", "#(set-global-staff-size 20)"))
+    assert "staff-size 20" in ref
+    for mode in ("majeur", "mineur"):
+        for k, ton in tonalites_du_mode(mode):
+            for degre, sons, fichier in ARPEGES[mode]:
+                for cle, suffixe in CLES:
+                    chemins.append(ecrire(nom_gravure_arpege(ton, fichier, suffixe),
+                                          figure_arpege(k, ton, degre, sons, cle),
+                                          preambule=ref))
+    return chemins
 
 
 # ---------------------------------------------------------------------------
@@ -787,6 +1012,31 @@ def ecrire_reponses():
     return ecrire_tex("accords-reponses.tex", l)
 
 
+def ecrire_arpeges(mode):
+    """
+    Les arpèges d'un mode, tonalité par tonalité : un titre, puis une rangée
+    par accord, la clé de sol à gauche, la clé de fa à droite. Le minipage
+    garde une tonalité sur une seule page.
+    """
+    l = []
+    for _, ton in tonalites_du_mode(mode):
+        l += [r"\noindent\begin{minipage}{\linewidth}", r"\subsubsection*{%s}" % nom_ton(ton)]
+        for degre, sons, fichier in ARPEGES[mode]:
+            etiquette = tex_chiffre(ROMAINS[degre - 1], "7" if sons == 4 else "")
+            l += [r"\arpege{%s}{%s}%%" % (nom_gravure_arpege(ton, fichier, suffixe), etiquette)
+                  for _, suffixe in CLES]
+            l.append("")
+        l += [r"\end{minipage}", r"\par\bigskip", ""]
+    return ecrire_tex(f"accords-arpeges-{mode}.tex", l)
+
+
+def ecrire_tonalites(mode):
+    """Les quinze gravures d'un mode, chacune sous le nom de sa tonalité."""
+    return ecrire_tex(f"accords-tonalites-{mode}.tex",
+                      [r"\accordston{%s}{%s}" % (nom_gravure_ton(ton), nom_ton(ton))
+                       for _, ton in tonalites_du_mode(mode)])
+
+
 # ---------------------------------------------------------------------------
 # MusicXML
 # ---------------------------------------------------------------------------
@@ -819,7 +1069,54 @@ def ecrire_musicxml():
     with open(chemin, "w", encoding="utf-8") as f:
         f.write(musicxml.partition_rythmee(
             "Les accords",
-            f"Les accords des gravures du guide, une ronde chacun, à la noire {TEMPO}.",
+            f"Les accords des exemples du guide, puis ceux de l'exercice, une ronde chacun, "
+            f"à la noire {TEMPO}.",
+            entrees, "Piano", TEMPO))
+    return chemin
+
+
+def ecrire_musicxml_tonalites():
+    """
+    Les accords des trente tonalités, les majeures puis les mineures : chaque
+    tonalité sous son armure, ses accords en rondes.
+    """
+    entrees = [(nom_ton(ton), k, "major" if mode == "majeur" else "minor", (4, 4),
+                [[[(a, RONDE, False)]] for a in accords_de(ton)])
+               for mode in ("majeur", "mineur") for k, ton in tonalites_du_mode(mode)]
+    chemin = os.path.join(RACINE, "accords-tonalites.musicxml")
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(musicxml.partition_rythmee(
+            "Les accords des trente tonalités",
+            "Dans chaque tonalité, l'accord de chaque degré, puis V7 et VII7, une ronde chacun, "
+            f"à la noire {TEMPO}.",
+            entrees, "Piano", TEMPO))
+    return chemin
+
+
+def ecrire_musicxml_arpeges():
+    """
+    Les arpèges en clé de sol, tonalité par tonalité, sous leur armure : des
+    noires, la dernière note tenue une ronde, qui achève la mesure.
+    """
+    noire = Fraction(1, 4)
+    entrees = []
+    for mode in ("majeur", "mineur"):
+        for k, ton in tonalites_du_mode(mode):
+            for degre, sons, _ in ARPEGES[mode]:
+                notes = arpege(ton, degre, sons)
+                mesures = [[[(x, noire, False)] for x in notes[i:i + 4]]
+                           for i in range(0, len(notes) - 1, 4)]
+                assert all(len(m) == 4 for m in mesures)
+                mesures.append([[(notes[-1], RONDE, False)]])
+                chiffre_ = ROMAINS[degre - 1] + ("7" if sons == 4 else "")
+                entrees.append((f"{nom_ton(ton)}, {chiffre_}", k,
+                                "major" if mode == "majeur" else "minor", (4, 4), mesures))
+    chemin = os.path.join(RACINE, "accords-arpeges.musicxml")
+    with open(chemin, "w", encoding="utf-8") as f:
+        f.write(musicxml.partition_rythmee(
+            "Les arpèges des trente tonalités",
+            "L'accord de tonique, V7 et, en mineur, VII7, sur deux octaves, "
+            f"en noires à la noire {TEMPO}.",
             entrees, "Piano", TEMPO))
     return chemin
 
@@ -835,6 +1132,12 @@ if __name__ == "__main__":
                                "Sur do"),
               table_chiffrages("accords-chiffrages-4.tex", septieme_de_dominante(DO_MAJEUR),
                                "En do majeur"),
-              ecrire_reponses()):
+              ecrire_reponses(),
+              ecrire_tonalites("majeur"),
+              ecrire_tonalites("mineur"),
+              ecrire_arpeges("majeur"),
+              ecrire_arpeges("mineur")):
         print("LaTeX :", os.path.relpath(c, RACINE))
     print("MusicXML :", os.path.relpath(ecrire_musicxml(), RACINE))
+    print("MusicXML :", os.path.relpath(ecrire_musicxml_tonalites(), RACINE))
+    print("MusicXML :", os.path.relpath(ecrire_musicxml_arpeges(), RACINE))

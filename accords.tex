@@ -3,9 +3,11 @@
 %%  Guide de référence, composé en LaTeX, gravures LilyPond
 %% =============================================================
 %%
-%%  Les figures (gravures/a-*.cropped.pdf), les tableaux et les
-%%  réponses de l'exercice (gravures/accords-*.tex) et le fichier
-%%  accords.musicxml sont produits par outils/generer_accords.py, à
+%%  Les figures (gravures/a-*.cropped.pdf), les tableaux, les
+%%  réponses de l'exercice, les listes des trente tonalités et des
+%%  arpèges (gravures/accords-*.tex), accords.musicxml,
+%%  accords-tonalites.musicxml et accords-arpeges.musicxml sont
+%%  produits par outils/generer_accords.py, à
 %%  partir du modèle de hauteurs des autres guides (outils/gammes.py,
 %%  outils/intervalles.py). Voir le colophon en dernière page.
 %%
@@ -83,6 +85,27 @@
   \end{minipage}\par\medskip
 }
 
+% Les accords d'une tonalité, son nom au-dessus, à la même échelle que les
+% autres gravures ; le nom et la gravure ne sont jamais séparés.
+\newcommand{\accordston}[2]{%
+  \par\bigskip\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    {\small\bfseries\color{navy}#2}\\[3pt]
+    \includegraphics[scale=\echelle]{#1.cropped.pdf}
+  \end{minipage}\par\medskip
+}
+
+% Un arpège, à la largeur d'une demi-colonne comme les gammes gravées du
+% guide des gammes : deux par rangée, la clé de sol à gauche, la clé de fa à
+% droite. Toutes les gravures d'arpèges ont la même largeur de ligne, donc la
+% même échelle.
+\newcommand{\arpege}[2]{%
+  \parbox[t]{0.48\linewidth}{%
+    \small\textbf{\color{navy}#2}\\[2pt]
+    \includegraphics[width=\linewidth]{#1.cropped.pdf}\\[6pt]}%
+  \hfill}
+
 \setlist{itemsep=2pt, topsep=4pt, parsep=0pt}
 
 \begin{document}
@@ -101,7 +124,7 @@
 \vfill
 {\small\color{mygray}
 Gravures LilyPond, composition \LaTeX.\\
-Fichier MusicXML joint.\par}
+Fichiers MusicXML joints.\par}
 \vspace{1cm}
 \end{titlepage}
 
@@ -129,14 +152,16 @@ gammes}}, qui nomment les degrés et construisent la gamme mineure harmonique.
 \begin{remarque}
 \textbf{Conventions.} Les notes sont nommées en français. Les exemples sont
 écrits en clé de sol, sans armure : chaque altération est écrite devant sa
-note ; un seul y ajoute une portée en clé de fa, pour la basse. Les
+note ; un seul y ajoute une portée en clé de fa, pour la basse. Les arpèges
+font exception : gravés aussi en clé de fa, ils portent l'armure de leur
+tonalité. Les
 intervalles sont abrégés comme dans \emph{Les intervalles} : 3ce~M pour une
 tierce majeure, 3ce~m pour une tierce mineure, 5te~J pour une quinte juste,
 dim. et aug. pour diminuée et augmentée.
 \end{remarque}
 
-Le fichier MusicXML joint fait entendre chaque exemple ; la
-section~\ref{sec:musicxml} le présente.
+Les fichiers MusicXML joints font entendre chaque exemple ; la
+section~\ref{sec:musicxml} les présente.
 
 % =====================================================================
 \section{Des tierces superposées}
@@ -420,23 +445,78 @@ suivent.
 \end{remarque}
 
 % =====================================================================
-\section{Le fichier MusicXML}
+% Chaque mode commence en haut d'une page, comme les gammes gravées du guide
+% des gammes ; \accordston garde chaque nom de tonalité avec sa gravure.
+\clearpage
+\section{Les accords des trente tonalités}
+\label{sec:tonalites}
+
+Dans chaque tonalité, les accords de trois sons des sept degrés, puis la
+septième de dominante et l'accord de quatre sons du septième degré : la
+septième de sensible en majeur, la septième diminuée en mineur, où les
+accords se bâtissent sur la gamme mineure harmonique. Sous chaque accord, son
+chiffre, sa nature et son symbole anglo-saxon ; 7\textsuperscript{e}~dom.,
+7\textsuperscript{e}~sens. et 7\textsuperscript{e}~dim. abrègent les trois
+septièmes. Les accords sont écrits sans armure, chaque altération devant sa
+note. Les tonalités se suivent dans l'ordre du cycle des quintes : sans
+altération, puis avec des dièses, puis avec des bémols.
+
+\subsection{Les quinze tonalités majeures}
+\input{gravures/accords-tonalites-majeur.tex}
+
+\clearpage
+\subsection{Les quinze tonalités mineures}
+\input{gravures/accords-tonalites-mineur.tex}
+
+% =====================================================================
+% Chaque tonalité tient dans un minipage, sur une seule page : trois majeures
+% ou deux mineures par page. Les mineures suivent les majeures sans saut de
+% page, qui laissait do bémol majeur seul sur la sienne.
+\clearpage
+\section{Les arpèges}
+\label{sec:arpeges}
+
+Un \textbf{arpège} fait entendre les notes d'un accord l'une après l'autre,
+au lieu de les plaquer ensemble. Il se travaille comme une gamme : sur deux
+octaves depuis la fondamentale, en montant puis en descendant. Dans chaque
+tonalité, l'accord de tonique et la septième de dominante, et, en mineur, la
+septième diminuée. Chaque arpège est gravé en clé de sol, à gauche, et en clé
+de fa, à droite, sous l'armure de sa tonalité : en mineur, la sensible porte
+son altération devant chaque note. Les arpèges de quatre sons montent sur une
+ligne et descendent sur la suivante. Les tonalités se suivent dans l'ordre de
+la section~\ref{sec:tonalites}.
+
+\subsection{Les arpèges des tonalités majeures}
+\input{gravures/accords-arpeges-majeur.tex}
+
+\subsection{Les arpèges des tonalités mineures}
+\input{gravures/accords-arpeges-mineur.tex}
+
+% =====================================================================
+\section{Les fichiers MusicXML}
 \label{sec:musicxml}
 
-Le fichier joint, \texttt{accords.musicxml}, reprend les accords de chaque
-gravure, puis ceux de l'exercice, une ronde chacun à la noire 120. Il se lit
+Le fichier joint, \texttt{accords.musicxml}, reprend les accords des
+exemples, puis ceux de l'exercice, une ronde chacun à la noire 120. Il se lit
 avec MuseScore, Finale, Sibelius, Dorico ou tout éditeur de partitions ; sur
 slashbin.net, il s'écoute aussi dans Sodor Piano. Les chiffres et les
 légendes n'y figurent pas : il sert à entendre chaque accord, et à vérifier à
 l'oreille ce que disent les gravures.
+
+Un second fichier, \texttt{accords-tonalites.musicxml}, fait entendre les
+accords des trente tonalités de la section~\ref{sec:tonalites}, dans le même
+ordre, les majeures puis les mineures. Chaque tonalité y porte son armure.
+Un troisième, \texttt{accords-arpeges.musicxml}, joue les arpèges de la
+section~\ref{sec:arpeges} dans leur version en clé de sol, en noires, la
+dernière note tenue une ronde.
 
 % =====================================================================
 \section*{Colophon}
 \addcontentsline{toc}{section}{Colophon}
 
 Les gravures musicales sont produites par \textbf{LilyPond}, la composition
-par \textbf{\LaTeX}. Les accords, les tableaux, les réponses de l'exercice et
-le fichier MusicXML dérivent du modèle de hauteurs des autres guides, les
+par \textbf{\LaTeX}. Les accords, les arpèges, les tableaux, les réponses de
+l'exercice et les fichiers MusicXML dérivent du modèle de hauteurs des autres guides, les
 modules \texttt{gammes.py} et \texttt{intervalles.py} du dossier
 \texttt{outils} : un accord y est une pile de tierces prise dans une gamme.
 Chaque accord construit est ensuite analysé à partir de ses seules notes,

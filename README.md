@@ -31,7 +31,7 @@ intervalles — des rapports de fréquences — et se lisent après *Les interva
 | `mordants.tex` / `.pdf` | 3, 5 | **Les mordants — du signe aux notes jouées.** Le mordant inférieur (zigzag barré) et le mordant supérieur (sans trait) côte à côte, la voisine prise dans la gamme à un ton ou à un demi-ton, l'ornement sur le temps et aussi vif sur toute valeur, les altérations, les noms des deux mordants, le mordant long, le trille (son signe, sa vitesse, sa note de départ selon l'époque, sa terminaison, le trille altéré, le mordant supérieur comme son début), le zigzag sans trait lu comme un trille chez Bach et comme un mordant supérieur plus tard, et un exercice corrigé. |
 | `interpretation.tex` / `.pdf` | 4, 5 | **L'interprétation — mouvements, nuances, articulations, caractère.** Les mouvements du plus lent au plus vif, avec leur sens littéral et des fourchettes métronomiques indicatives, les changements de mouvement (jusqu'à *l'istesso tempo* et *ad libitum*), les nuances et leurs changements progressifs ou soudains (*rinforzando*, *smorzando*…), les sept articulations usuelles, leurs combinaisons et ce qu'elles laissent de la valeur écrite, les termes de caractère et les mots qui les modifient, les reprises et les signes de répétition, et des exercices corrigés. |
 | `tonalites.tex` / `.pdf` | 5, 6 | **Les tonalités — des tons voisins aux modes anciens.** La tonalité et son mode, les notes tonales et modales, le relatif et l'homonyme (tonalités directes), les cinq tons voisins sur le cercle des quintes, la modulation, la note modulante et l'accord pivot, la modulation vers l'homonyme et vers les tons éloignés, l'emprunt et la tierce picarde, la transposition écrite, par changement de clé et pour les instruments transpositeurs, les sept modes anciens, leurs tétracordes, leur note caractéristique et leur échelle sur une même finale, et des exercices corrigés. |
-| `accords.tex` / `.pdf` | 5, 6 | **Les accords — de l'accord parfait à la septième diminuée.** L'accord bâti en tierces superposées, les quatre accords de trois sons, l'accord de chaque degré en majeur et en mineur harmonique, la position fondamentale et les renversements avec leur chiffrage (5, 6, 6/4), la septième de dominante, sa résolution et ses renversements (V7, V6/5, V4/3, V2), la septième diminuée et sa symétrie, une méthode pour reconnaître un accord écrit, les symboles anglo-saxons (C, Cm, G7, C/E), et un exercice corrigé. |
+| `accords.tex` / `.pdf` | 5, 6 | **Les accords — de l'accord parfait à la septième diminuée.** L'accord bâti en tierces superposées, les quatre accords de trois sons, l'accord de chaque degré en majeur et en mineur harmonique, la position fondamentale et les renversements avec leur chiffrage (5, 6, 6/4), la septième de dominante, sa résolution et ses renversements (V7, V6/5, V4/3, V2), la septième diminuée et sa symétrie, une méthode pour reconnaître un accord écrit, les symboles anglo-saxons (C, Cm, G7, C/E), un exercice corrigé, et deux annexes gravées : les accords des trente tonalités — les sept degrés, V7 et VII7, avec leur chiffre, leur nature et leur symbole —, puis leurs arpèges de travail — l'accord de tonique, V7 et, en mineur, VII7 —, sur deux octaves, en clé de sol et en clé de fa, sous l'armure de la tonalité. |
 | `cadences.tex` / `.pdf` | 7, 8 | **Les cadences.** La cadence comme ponctuation de la phrase ; les cadences parfaite, imparfaite, plagale, la demi-cadence et la cadence rompue, avec leur tronc commun et leurs variantes ; leur forme en mineur ; la préparation par IV ou II6, la septième de dominante et la quarte et sixte de cadence ; des enchaînements courants ; au clavier, deux dispositions courantes : quatre voix, deux par main, et le style clavier, trois sons à la main droite et la basse seule, avec ses positions, et trois tableaux de I–IV–V–I, I–IV–V7–I et I–V7–I dans les trente tonalités, majeur et mineur homonymes sur la même ligne ; les règles des voix ; d'un ouvrage à l'autre, un tableau des définitions (Wikipédia, Apprendre le solfège, usages américain et britannique) ; des exercices corrigés à reconnaître, à réaliser et à écouter. |
 | `frequences.tex` / `.pdf` | hors programme | **Les fréquences — de l'octave au comma.** Une note comme fréquence, un intervalle comme rapport : l'octave 2/1, la série des harmoniques, les cents, le ton et ses deux demi-tons, les commas pythagoricien et syntonique, les tempéraments jusqu'au tempérament égal. Chaque idée se vérifie à l'oreille avec le [synthétiseur](https://www.slashbin.net/musique/synth.php) de slashbin.net. |
 
@@ -56,7 +56,9 @@ partitions :
 - `mordants.musicxml` — les exemples du guide des mordants et la mélodie de son exercice, écrits en toutes notes tels qu'ils se jouent ; le trille long et le zigzag sans trait y figurent sous leurs deux lectures
 - `interpretation.musicxml` — *Au clair de la lune* sous chaque articulation, accent cumulé avec le point compris, nuance et mouvement, un ritardando suivi d'un a tempo, puis les reprises, les signes de répétition joués en toutes notes et les exercices du guide d'interprétation
 - `tonalites.musicxml` — do majeur, son relatif et son homonyme, deux modulations et un accord pivot, une mélodie transposée, les sept modes sur les touches blanches puis sur ré
-- `accords.musicxml` — les accords des gravures du guide des accords, puis ceux de son exercice, une ronde chacun
+- `accords.musicxml` — les accords des exemples du guide des accords, puis ceux de son exercice, une ronde chacun
+- `accords-tonalites.musicxml` — les accords des trente tonalités, les majeures puis les mineures, chacune sous son armure : les sept degrés, puis V7 et VII7, une ronde chacun
+- `accords-arpeges.musicxml` — les arpèges du guide des accords dans leur version en clé de sol, chaque tonalité sous son armure : l'accord de tonique, V7 et, en mineur, VII7, sur deux octaves en noires, la dernière note tenue une ronde
 - `cadences.musicxml` — les enchaînements du guide à quatre voix, deux par main, sur une grande portée de piano, un accord par blanche, puis les exemples du style clavier (I–V7–I en do majeur, la majeur et la mineur, I–IV–V–I dans les trois positions), enfin les six enchaînements de l'exercice d'écoute, en ré majeur, et ses douze écoutes, chacun en majeur et en mineur, sans leur nom
 - `cadences-tonalites.musicxml` — I–IV–V–I, I–IV–V7–I et I–V7–I en style clavier, position d'octave, dans les trente tonalités, chaque majeur suivi de son homonyme mineur
 
@@ -98,7 +100,7 @@ python3 outils/generer_ornements.py                  # ornements : figures .ly, 
 python3 outils/generer_mordants.py                   # mordants : figures .ly, réponses, MusicXML
 python3 outils/generer_interpretation.py             # interprétation : tableaux, figures .ly, exercices, MusicXML
 python3 outils/generer_tonalites.py                  # tonalités : figures .ly, cercle, tableau des modes, réponses, MusicXML
-python3 outils/generer_accords.py                    # accords : figures .ly, tableaux, réponses, MusicXML
+python3 outils/generer_accords.py                    # accords : figures .ly, tableaux, réponses, trente tonalités, arpèges, MusicXML
 python3 outils/generer_cadences.py                   # cadences : figures .ly, réponses, MusicXML
 python3 outils/generer_frequences.py                 # fréquences : tableaux, figure, valeurs du texte
 (cd gravures && lilypond -dcrop --formats=pdf *.ly)  # gravures
@@ -227,7 +229,15 @@ que le texte affirme : la nature de l'accord de chaque degré, la septième de
 dominante seule sur V et identique en majeur et en mineur, les trois tierces
 mineures de la septième diminuée et ses trois seules sonorités, le chiffrage
 complet et abrégé de chaque renversement. Le symbole anglo-saxon de chaque
-accord se déduit de la même analyse.
+accord se déduit de la même analyse. Les accords des trente tonalités sont
+gravés chacun à la même octave, celle qui demande le moins de lignes
+supplémentaires, deux au plus ; l'analyse doit y relire, sous chaque accord, le
+chiffre et la nature gravés. Chaque arpège ne contient que les notes de son
+accord, de la fondamentale à deux octaves au-dessus et retour, à l'octave qui
+demande le moins de lignes supplémentaires dans sa clé : trois au plus, que
+deux octaves de mi, fa, sol ou la imposent. Les arpèges de quatre sons ne
+tiennent pas sur une ligne à la largeur des gammes gravées : la montée occupe
+la première, la descente la seconde.
 
 `outils/generer_cadences.py` réalise chaque enchaînement dans deux dispositions
 courantes au clavier. À quatre voix, deux par main, le soprano reste près de la

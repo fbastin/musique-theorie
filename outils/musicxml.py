@@ -63,8 +63,8 @@ def _note_xml(note, mesure, duree=1, type_="quarter", accord=False,
     (les croches) au niveau 4 (les quadruples croches). `nolet` : (réelles,
     normales, crochet), le crochet valant « start », « stop » ou None, pour une
     note d'un triolet ou d'un autre groupe irrégulier. `marques` : « fermata »
-    pour un point d'orgue, ou une articulation MusicXML (« staccato »,
-    « accent », « tenuto »…).
+    pour un point d'orgue, un chiffre de 1 à 5 pour un doigté, ou une
+    articulation MusicXML (« staccato », « accent », « tenuto »…).
     """
     acc = mesure.accidental(note) if note is not None else None
     l = [" " * 6 + "<note>"]
@@ -95,9 +95,12 @@ def _note_xml(note, mesure, duree=1, type_="quarter", accord=False,
         notations.append(f"<tuplet type=\"{nolet[2]}\"/>")
     if "fermata" in marques:
         notations.append("<fermata type=\"upright\"/>")
-    articulations = [f"<{a}/>" for a in marques if a != "fermata"]
+    articulations = [f"<{a}/>" for a in marques if a != "fermata" and not a.isdigit()]
     if articulations:
         notations.append("<articulations>" + "".join(articulations) + "</articulations>")
+    doigtes = [f"<fingering>{a}</fingering>" for a in marques if a.isdigit()]
+    if doigtes:
+        notations.append("<technical>" + "".join(doigtes) + "</technical>")
     if notations:
         l.append(" " * 8 + "<notations>" + "".join(notations) + "</notations>")
     l.append(" " * 6 + "</note>")

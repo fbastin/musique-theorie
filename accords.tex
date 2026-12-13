@@ -102,9 +102,12 @@
 % même échelle.
 \newcommand{\arpege}[2]{%
   \parbox[t]{0.48\linewidth}{%
-    \small\textbf{\color{navy}#2}\\[2pt]
-    \includegraphics[width=\linewidth]{#1.cropped.pdf}\\[6pt]}%
+    \small\textbf{\color{navy}#2}\\[1pt]
+    \includegraphics[width=\linewidth]{#1.cropped.pdf}\\[2pt]}%
   \hfill}
+% Le nom de chaque tonalité, au-dessus de ses arpèges : des blancs serrés, pour
+% que trois tonalités majeures ou deux mineures tiennent sur une page.
+\titlespacing*{\subsubsection}{0pt}{2pt}{1pt}
 
 \setlist{itemsep=2pt, topsep=4pt, parsep=0pt}
 
@@ -486,6 +489,16 @@ son altération devant chaque note. Les arpèges de quatre sons montent sur une
 ligne et descendent sur la suivante. Les tonalités se suivent dans l'ordre de
 la section~\ref{sec:tonalites}.
 
+\textbf{Les doigtés.} Ils sont notés au-dessus des notes à la main droite,
+au-dessous à la main gauche, et se répètent à chaque octave ; la descente
+reprend les doigts de la montée. Le pouce se pose sur une touche blanche : à la
+main droite, la première de l'accord en montant depuis la fondamentale, à la
+main gauche, la première en descendant. Les autres doigts suivent dans l'ordre.
+Quand le pouce tient la fondamentale, le 5 la prend en haut à la main droite,
+en bas à la main gauche. Au départ de la main droite, le 2 remplace le 4 sur
+une fondamentale noire. Seuls les accords sans touche blanche, fa dièse et sol bémol
+majeurs, ré dièse et mi bémol mineurs, mettent le pouce sur une touche noire.
+
 \subsection{Les arpèges des tonalités majeures}
 \input{gravures/accords-arpeges-majeur.tex}
 
@@ -508,15 +521,20 @@ accords des trente tonalités de la section~\ref{sec:tonalites}, dans le même
 ordre, les majeures puis les mineures. Chaque tonalité y porte son armure.
 Un troisième, \texttt{accords-arpeges.musicxml}, joue les arpèges de la
 section~\ref{sec:arpeges} dans leur version en clé de sol, en noires, la
-dernière note tenue une ronde.
+dernière note tenue une ronde, avec le doigté de la main droite.
 
 % =====================================================================
 \section*{Colophon}
 \addcontentsline{toc}{section}{Colophon}
 
 Les gravures musicales sont produites par \textbf{LilyPond}, la composition
-par \textbf{\LaTeX}. Les accords, les arpèges, les tableaux, les réponses de
-l'exercice et les fichiers MusicXML dérivent du modèle de hauteurs des autres guides, les
+par \textbf{\LaTeX}. Les doigtés des arpèges d'accords parfaits sont ceux de la table de Robert
+Kelley (\href{https://robertkelleyphd.com/home/?p=621}{\emph{Arpeggio
+Fingering Chart}}) ; ceux des septièmes suivent la règle des guides de Fergus
+Black pour l'ABRSM (\emph{Guide to Playing Dominant Seventh Arpeggios},
+\emph{Guide to Playing Diminished Seventh Arpeggios}), dont le générateur
+retrouve tous les exemples. Les accords, les arpèges, les tableaux, les
+réponses de l'exercice et les fichiers MusicXML dérivent du modèle de hauteurs des autres guides, les
 modules \texttt{gammes.py} et \texttt{intervalles.py} du dossier
 \texttt{outils} : un accord y est une pile de tierces prise dans une gamme.
 Chaque accord construit est ensuite analysé à partir de ses seules notes,

@@ -441,6 +441,83 @@ def arpege(ton, degre, sons, cle="treble"):
     return [octavier(x, decalage) for x in notes]
 
 
+# ---------------------------------------------------------------------------
+# Les doigtés des arpèges
+# ---------------------------------------------------------------------------
+# Le doigté dépend du clavier, non de l'orthographe : mi dièse est la touche
+# blanche de fa, do bémol celle de si.
+TOUCHES_NOIRES = {1, 3, 6, 8, 10}
+
+
+def noire(note):
+    return note.hauteur % 12 in TOUCHES_NOIRES
+
+
+# Les accords parfaits : la table de Robert Kelley (« Arpeggio Fingering Chart
+# for Piano », robertkelleyphd.com), par fondamentale au clavier. Chaque doigté
+# se lit en montant : fondamentale, tierce, quinte, puis la fondamentale de
+# l'octave suivante, d'où le motif repart. Une fondamentale noire se prend du 2
+# à la main droite au départ, puis du 4 (2124).
+DOIGTES_PARFAITS = {
+    "majeur": {0: ("1231", "1421"), 1: ("2124", "2142"), 2: ("1231", "1321"),
+               3: ("2124", "2142"), 4: ("1231", "1321"), 5: ("1231", "1421"),
+               6: ("1231", "1321"), 7: ("1231", "1421"), 8: ("2124", "2142"),
+               9: ("1231", "1321"), 10: ("2124", "3213"), 11: ("1231", "1321")},
+    "mineur": {0: ("1231", "1421"), 1: ("2124", "2142"), 2: ("1231", "1421"),
+               3: ("1231", "1421"), 4: ("1231", "1421"), 5: ("1231", "1421"),
+               6: ("2124", "2142"), 7: ("1231", "1421"), 8: ("2124", "2142"),
+               9: ("1231", "1421"), 10: ("2312", "3213"), 11: ("1231", "1421")},
+}
+
+
+def pouces_septieme(pile):
+    """
+    Les accords de quatre sons, selon la règle des guides de Fergus Black pour
+    l'ABRSM (« Guide to Playing Dominant Seventh Arpeggios », « … Diminished
+    Seventh Arpeggios ») : le pouce de la main droite sur la première touche
+    blanche de l'accord en montant depuis la fondamentale, celui de la main
+    gauche sur la première en descendant ; les autres doigts suivent, 1 2 3 4.
+    Les rangs (dans la pile) des deux notes sous les pouces.
+    """
+    droite = next(m for m in (0, 1, 2, 3) if not noire(pile[m]))
+    gauche = next(m for m in (0, 3, 2, 1) if not noire(pile[m]))
+    return droite, gauche
+
+
+def doigtes_arpege(pile, mode, cle):
+    """
+    Le doigté de chaque note de l'arpège de `pile` (montée puis descente, comme
+    arpege()). La main droite joue la clé de sol, la main gauche la clé de fa.
+    Le motif se répète à chaque octave ; quand la fondamentale porte le pouce,
+    le 5 la prend en haut à la main droite, en bas à la main gauche. La
+    descente reprend les doigts de la montée.
+    """
+    sons = len(pile)
+    droite = cle == "treble"
+    if sons == 3:
+        motif = DOIGTES_PARFAITS[mode][pile[0].hauteur % 12][0 if droite else 1]
+        d = [int(c) for c in motif]
+        cycle = {0: d[3], 1: d[1], 2: d[2]}
+        depart = d[0]
+    else:
+        t, u = pouces_septieme(pile)
+        if droite:
+            cycle = {m: (m - t) % 4 + 1 for m in range(4)}
+            # Sur une fondamentale noire, le 2 plutôt que le 4 au départ,
+            # comme le permettent les guides de Fergus Black.
+            depart = 2 if cycle[0] == 4 else cycle[0]
+        else:
+            cycle = {m: (u - m) % 4 + 1 for m in range(4)}
+            depart = cycle[0]
+    montee = [cycle[k % sons] for k in range(2 * sons + 1)]
+    montee[0] = depart
+    if droite and cycle[0] == 1:
+        montee[-1] = 5
+    if not droite and cycle[0] == 1:
+        montee[0] = 5
+    return montee + montee[-2::-1]
+
+
 def nom_gravure_arpege(ton, fichier, suffixe_cle=""):
     """a-arp-maj-c-i, a-arp-min-fd-vii7-fa."""
     return nom_gravure_ton(ton).replace("a-ton-", "a-arp-") + f"-{fichier}{suffixe_cle}"
@@ -614,6 +691,7 @@ def verifier():
         assert a.nature is not None
     natures = {analyser_accord(accord_exercice(i)).nature for i in EXERCICE}
     assert len(natures) >= 5
+    verifier_doigtes()
 
     # Les accords des trente tonalités : quinze par mode, chaque tonique une
     # fois, do (la) d'abord, puis les dièses, puis les bémols.
@@ -655,7 +733,82 @@ def verifier():
                     haut = [x.hauteur for x in notes[:2 * sons + 1]]
                     assert haut == sorted(haut) and len(set(haut)) == len(haut)
                     assert max(lignes_a_ajouter(x, cle) for x in notes) <= 3, (nom_ton(ton), degre, cle)
+                    # Les doigtés : un par note, de 1 à 5, le pouce sur une
+                    # touche blanche quand l'accord en a une.
+                    doigts = doigtes_arpege(pile, mode, cle)
+                    assert len(doigts) == len(notes) and set(doigts) <= {1, 2, 3, 4, 5}
+                    if any(not noire(x) for x in pile):
+                        assert all(not noire(x) for x, d in zip(notes, doigts) if d == 1), \
+                            (nom_ton(ton), degre, cle)
             # L'arpège de V7 est le même en majeur et en mineur, sur une même tonique.
+
+
+def verifier_doigtes():
+    """
+    Les doigtés retrouvent ceux de leurs sources. Pour les accords de quatre
+    sons, les exemples des guides de Fergus Black : les quatre premiers doigts
+    de chaque main, en montant (le départ de la main droite y garde le 4, que
+    doigtes_arpege() remplace par le 2).
+    """
+    def pile(*noms):
+        return [n(x) for x in noms]
+
+    def debut(p, cle):
+        d = doigtes_arpege(p, None, cle)[:4]
+        t, _ = pouces_septieme(p)
+        if cle == "treble" and t == 1:
+            d[0] = 4
+        return "".join(map(str, d))
+    exemples = {
+        # Septièmes diminuées
+        ("C4", "Eb4", "F#4", "A4"): ("1234", "5432"),
+        ("C#4", "E4", "G4", "Bb4"): ("4123", "3214"),
+        ("Bb3", "C#4", "E4", "G4"): ("3412", "4321"),
+        ("Eb4", "F#4", "A4", "C5"): ("3412", "4321"),
+        ("F#4", "A4", "C5", "Eb5"): ("4123", "3214"),
+        ("Ab3", "B3", "D4", "F4"): ("4123", "4321"),
+        # Septièmes de dominante de do, ré, fa, si, la bémol, ré bémol, fa
+        # dièse et mi bémol
+        ("G3", "B3", "D4", "F4"): ("1234", "5432"),
+        ("A3", "C#4", "E4", "G4"): ("1234", "5432"),
+        ("C4", "E4", "G4", "Bb4"): ("1234", "5432"),
+        ("F#3", "A#3", "C#4", "E4"): ("2341", "4321"),
+        ("Eb3", "G3", "Bb3", "Db4"): ("4123", "2143"),
+        ("Ab3", "C4", "Eb4", "Gb4"): ("4123", "2143"),
+        ("C#4", "E#4", "G#4", "B4"): ("4123", "4321"),
+        ("Bb3", "D4", "F4", "Ab4"): ("4123", "3214"),
+    }
+    for noms, (droite, gauche) in exemples.items():
+        p = pile(*noms)
+        assert (debut(p, "treble"), debut(p, "bass")) == (droite, gauche), noms
+    # Fondamentale blanche : 1234 1234 5 à droite, 5432 1432 1 à gauche.
+    g7 = pile("G3", "B3", "D4", "F4")
+    assert doigtes_arpege(g7, None, "treble")[:9] == [1, 2, 3, 4, 1, 2, 3, 4, 5]
+    assert doigtes_arpege(g7, None, "bass")[:9] == [5, 4, 3, 2, 1, 4, 3, 2, 1]
+    # La table de Robert Kelley suit la même règle que les guides de Fergus
+    # Black : le pouce sur la première touche blanche en montant depuis la
+    # fondamentale à droite, en descendant à gauche, sauf dans les accords sans
+    # touche blanche (fa dièse majeur, mi bémol mineur).
+    for mode, table in DOIGTES_PARFAITS.items():
+        for pc in table:
+            racine = next(x for x in (Note(l, a, 4) for l in LETTRES for a in (0, 1, -1))
+                          if x.hauteur % 12 == pc)
+            p = sur_degre(Ton(racine, mode), 1)
+            if all(noire(x) for x in p):
+                continue
+            droite = doigtes_arpege(p, mode, "treble")
+            gauche = doigtes_arpege(p, mode, "bass")
+            attendu_d = next(m for m in (0, 1, 2) if not noire(p[m]))
+            attendu_g = next(m for m in (0, 2, 1) if not noire(p[m]))
+            assert droite[3 + attendu_d] == 1 and gauche[3 + attendu_g] == 1, (mode, pc)
+    # Do majeur : 123 123 5 à droite, 542 142 1 à gauche ; ré bémol majeur :
+    # 212 412 4 et 214 214 2.
+    do = sur_degre(DO_MAJEUR, 1)
+    assert doigtes_arpege(do, "majeur", "treble")[:7] == [1, 2, 3, 1, 2, 3, 5]
+    assert doigtes_arpege(do, "majeur", "bass")[:7] == [5, 4, 2, 1, 4, 2, 1]
+    reb = sur_degre(Ton(n("Db4"), "majeur"), 1)
+    assert doigtes_arpege(reb, "majeur", "treble")[:7] == [2, 1, 2, 4, 1, 2, 4]
+    assert doigtes_arpege(reb, "majeur", "bass")[:7] == [2, 1, 4, 2, 1, 4, 2]
 
 
 # ---------------------------------------------------------------------------
@@ -873,17 +1026,26 @@ def figure_ton(ton):
 def figure_arpege(armure, ton, degre, sons, cle):
     """
     Un arpège, comme les gammes gravées du guide des gammes : sous l'armure de
-    sa tonalité, à la largeur d'une demi-colonne, la dernière note tenue.
+    sa tonalité, à la largeur d'une demi-colonne, la dernière note tenue, le
+    doigté au-dessus des notes à la main droite, au-dessous à la main gauche.
     Chaque altération étrangère à l'armure est répétée devant chaque note.
     Les dix-sept notes d'un accord de quatre sons ne tiennent pas sur une
     ligne (jusqu'à 304 pt pour 224 à la taille des gammes, en la dièse
     mineur) : la montée occupe la première, la descente la seconde.
     """
     notes = arpege(ton, degre, sons, cle)
+    doigts = doigtes_arpege(sur_degre(ton, degre, sons), ton.mode, cle)
+    sens = "^" if cle == "treble" else "_"    # main droite dessus, main gauche dessous
     sommet = 2 * sons
     morceaux = []
-    for i, x in enumerate(notes):
-        morceaux.append(x.lily() + ("4" if i == 0 else "1" if i == len(notes) - 1 else ""))
+    for i, (x, d) in enumerate(zip(notes, doigts)):
+        morceaux.append(x.lily() + ("4" if i == 0 else "1" if i == len(notes) - 1 else "")
+                        + sens + str(d))
+        # Rognée (-dcrop), une gravure serre ses lignes sans tenir compte de
+        # system-system-spacing : le doigté qui coiffe la seconde ligne
+        # semblait appartenir à la première. Un texte vide les écarte.
+        if sons == 4 and i == sommet + 1:
+            morceaux[-1] += r"^\markup \vspace #1"
         if sons == 4 and i == sommet:
             morceaux.append(r'\bar "" \break')
     corps = " ".join(morceaux)
@@ -929,8 +1091,8 @@ def ecrire_gravures():
     # ordinaire de LilyPond (20, non 24) : à 24, une tonalité mineure et ses
     # cinq lignes de portée prenaient une page entière.
     ref = (PREAMBULE_REF.replace("outils/generer.py", "outils/generer_accords.py")
-           .replace("#(set-global-staff-size 24)", "#(set-global-staff-size 20)"))
-    assert "staff-size 20" in ref
+           .replace("#(set-global-staff-size 24)", "#(set-global-staff-size 18)"))
+    assert "staff-size 18" in ref
     for mode in ("majeur", "mineur"):
         for k, ton in tonalites_du_mode(mode):
             for degre, sons, fichier in ARPEGES[mode]:
@@ -1026,7 +1188,7 @@ def ecrire_arpeges(mode):
             l += [r"\arpege{%s}{%s}%%" % (nom_gravure_arpege(ton, fichier, suffixe), etiquette)
                   for _, suffixe in CLES]
             l.append("")
-        l += [r"\end{minipage}", r"\par\bigskip", ""]
+        l += [r"\end{minipage}", r"\par\smallskip", ""]
     return ecrire_tex(f"accords-arpeges-{mode}.tex", l)
 
 
@@ -1096,18 +1258,20 @@ def ecrire_musicxml_tonalites():
 def ecrire_musicxml_arpeges():
     """
     Les arpèges en clé de sol, tonalité par tonalité, sous leur armure : des
-    noires, la dernière note tenue une ronde, qui achève la mesure.
+    noires, la dernière note tenue une ronde, qui achève la mesure. Chaque note
+    porte le doigté de la main droite.
     """
-    noire = Fraction(1, 4)
+    noire_ = Fraction(1, 4)
     entrees = []
     for mode in ("majeur", "mineur"):
         for k, ton in tonalites_du_mode(mode):
             for degre, sons, _ in ARPEGES[mode]:
                 notes = arpege(ton, degre, sons)
-                mesures = [[[(x, noire, False)] for x in notes[i:i + 4]]
+                doigts = [str(d) for d in doigtes_arpege(sur_degre(ton, degre, sons), mode, "treble")]
+                mesures = [[[(x, noire_, False, (d,))] for x, d in zip(notes[i:i + 4], doigts[i:i + 4])]
                            for i in range(0, len(notes) - 1, 4)]
                 assert all(len(m) == 4 for m in mesures)
-                mesures.append([[(notes[-1], RONDE, False)]])
+                mesures.append([[(notes[-1], RONDE, False, (doigts[-1],))]])
                 chiffre_ = ROMAINS[degre - 1] + ("7" if sons == 4 else "")
                 entrees.append((f"{nom_ton(ton)}, {chiffre_}", k,
                                 "major" if mode == "majeur" else "minor", (4, 4), mesures))

@@ -1,6 +1,6 @@
 \version "2.24.3"
 %% Fichier produit par outils/generer_accords.py — ne pas modifier à la main.
-#(set-global-staff-size 20)
+#(set-global-staff-size 18)
 \paper {
   indent = 0
   ragged-right = ##f
@@ -27,7 +27,7 @@
     \key fis \minor
     \omit Staff.TimeSignature
     \cadenzaOn
-    fis,4 a, cis fis a cis' fis' cis' a fis cis a, fis,1
+    fis,4_2 a,_1 cis_4 fis_2 a_1 cis'_4 fis'_2 cis'_4 a_1 fis_2 cis_4 a,_1 fis,1_2
     \bar "|."
   }
   \layout { }

@@ -1,6 +1,6 @@
 \version "2.24.3"
 %% Fichier produit par outils/generer_accords.py — ne pas modifier à la main.
-#(set-global-staff-size 20)
+#(set-global-staff-size 18)
 \paper {
   indent = 0
   ragged-right = ##f
@@ -27,7 +27,7 @@
     \key a \major
     \omit Staff.TimeSignature
     \cadenzaOn
-    e'4 gis' b' d'' e'' gis'' b'' d''' e''' \bar "" \break d''' b'' gis'' e'' d'' b' gis' e'1
+    e'4^1 gis'^2 b'^3 d''^4 e''^1 gis''^2 b''^3 d'''^4 e'''^5 \bar "" \break d'''^4^\markup \vspace #1 b''^3 gis''^2 e''^1 d''^4 b'^3 gis'^2 e'1^1
     \bar "|."
   }
   \layout { }

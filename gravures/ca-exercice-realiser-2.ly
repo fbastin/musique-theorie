@@ -24,7 +24,7 @@
     \new Staff <<
       \clef bass
       \new Voice { \voiceOne \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key d \minor s2 s2 \bar "|" s2 s2 \bar "||" \key f \major s2 s2 \bar "|" s2 s2 }
-      \new Voice = "basse" { \voiceTwo \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key d \minor g2 a2 \bar "|" a,2 bes,2 \bar "||" \key f \major f2 bes2 \bar "|" c'2 a2 \bar "|." }
+      \new Voice = "basse" { \voiceTwo \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key d \minor g,2 a,2 \bar "|" a,2 bes,2 \bar "||" \key f \major f2 bes2 \bar "|" c'2 a2 \bar "|." }
     >>
     \new Lyrics \lyricsto "basse" { \markup \concat { "II" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "6" } } \markup \concat { "I" \hspace #0.15 \raise #0.55 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "6" "4" } } \markup "V" \markup "VI" \markup "I" \markup \concat { "II" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "6" } } \markup "V" \markup \concat { "I" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "6" } } }
   >>

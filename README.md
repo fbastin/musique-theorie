@@ -247,9 +247,14 @@ guides, et vérifie que la table de Kelley suit la même règle du pouce.
 
 `outils/generer_cadences.py` réalise chaque enchaînement dans deux dispositions
 courantes au clavier. À quatre voix, deux par main, le soprano reste près de la
-tonique, le ténor peut rejoindre la basse à l'unisson, et sous la quarte et
-sixte la basse descend à l'octave. En style clavier, la basse seule est à la
-main gauche et trois sons serrés sont à la main droite, dans trois positions ;
+tonique, le ténor peut rejoindre la basse à l'unisson, et la basse monte puis
+descend : de I vers la dominante, elle monte, sous la quarte et sixte elle
+garde la dominante, vers la tonique elle descend. Le premier I peut quitter
+l'accord de départ, à un petit coût, quand la basse ne pourrait pas monter
+autrement (I–IV–V–VI en mineur) ou qu'il épargne une tierce doublée. En style
+clavier, la basse seule est à la main gauche, la tonique de fa à mi sous le do
+central, si bien qu'elle monte aussi de I vers IV et V puis redescend, dans
+toutes les tonalités ; trois sons serrés sont à la main droite, dans trois positions ;
 la note commune reste en place, et de IV à V la main droite va à l'opposé de la
 basse ; dans I–V7–I, V7 perd sa quinte et sa fondamentale est doublée par la
 basse. Dans les deux cas, parmi les réalisations sans faute — ni quintes ni

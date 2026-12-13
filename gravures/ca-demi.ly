@@ -24,7 +24,7 @@
     \new Staff <<
       \clef bass
       \new Voice { \voiceOne \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key c \major g2 g2 \bar "||" \key c \major g2 a2 \bar "|" g2 \bar "||" \key c \major g2 a2 \bar "|" a2 g2 }
-      \new Voice = "basse" { \voiceTwo \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key c \major c2 g,2 \bar "||" \key c \major c2 f2 \bar "|" g2 \bar "||" \key c \major c2 f2 \bar "|" f2 g2 \bar "|." }
+      \new Voice = "basse" { \voiceTwo \accidentalStyle forget \set Staff.printKeyCancellation = ##f \omit Staff.TimeSignature \cadenzaOn \key c \major c2 g2 \bar "||" \key c \major c2 f2 \bar "|" g2 \bar "||" \key c \major c2 f2 \bar "|" f2 g2 \bar "|." }
     >>
     \new Lyrics \lyricsto "basse" { \markup "I" \markup "V" \markup "I" \markup "IV" \markup "V" \markup "I" \markup "IV" \markup \concat { "II" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "6" } } \markup "V" }
   >>

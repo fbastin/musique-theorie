@@ -12,15 +12,17 @@ Il se réalise dans deux dispositions courantes au clavier.
 - Quatre voix, deux par main — soprano et alto à la main droite, ténor et
   basse à la main gauche —, l'écriture des traités d'harmonie. Le soprano
   reste près de la tonique ; les trois autres voix bougent le moins possible ;
-  le ténor peut rejoindre la basse à l'unisson ; sous la quarte et sixte, la
-  basse descend à l'octave pour la dominante. C'est la disposition des
-  exemples du guide.
+  le ténor peut rejoindre la basse à l'unisson ; la basse monte, puis
+  descend : elle garde la dominante sous la quarte et sixte, et descend de V
+  à I. C'est la disposition des exemples du guide.
 - Le style clavier : la basse seule à la main gauche, trois sons serrés à la
   main droite, dans trois positions selon la note du soprano. Dans I–V7–I, la
   dominante reste en place, la tierce de I monte à la septième de V7, sa
   fondamentale descend à la sensible : V7 perd sa quinte, et sa fondamentale
   est doublée par la basse. Dans I–IV–V7–I, le quatrième degré, commun à IV
   et à V7, reste en place, et les deux autres voix descendent d'un degré.
+  La basse monte de I vers IV et V, puis redescend, dans toutes les
+  tonalités.
 
 Dans les deux cas, parmi les réalisations sans faute — ni quintes ni octaves
 parallèles, la sensible montant, la septième et la quarte et sixte se
@@ -252,7 +254,7 @@ def soprano(accord):
 # déduisent par le plus petit transport, jusqu'à une quarte plus haut ou un
 # triton plus bas, et chaque voix se tient près de sa note de départ, dans les
 # fenêtres ci-dessous (en demi-tons).
-FENETRES = [(-9, 9), (-8, 6), (-6, 5)]          # basse, ténor, alto
+FENETRES = [(-9, 9), (-8, 10), (-6, 5)]          # basse, ténor, alto
 # Les mouvements permis à la basse : unisson, seconde, tierce, quarte, quinte
 # et octave ; aux autres voix, une quinte au plus.
 SAUTS_BASSE = {0, 1, 2, 3, 4, 5, 7, 12}
@@ -361,9 +363,42 @@ def fautes_quatre(ton, c1, v1, c2, v2):
     return fautes
 
 
-def octave_sous_la_quarte_et_sixte(c1, v1, c2, v2):
-    """Sous la quarte et sixte, la basse descend à l'octave pour la dominante."""
-    return not (quarte_et_sixte(c1) and c2.degre == 5) or v2[0].hauteur == v1[0].hauteur - 12
+def basse_tenue_sous_la_quarte_et_sixte(c1, v1, c2, v2):
+    """Sous la quarte et sixte, la basse garde la dominante pour le V."""
+    return not (quarte_et_sixte(c1) and c2.degre == 5) or v2[0].hauteur == v1[0].hauteur
+
+
+# Le profil de la basse : elle monte d'abord, puis descend, sans remonter.
+RIEN, MONTEE, DESCENTE = 0, 1, 2
+
+
+def profil(basse_avant, basse_apres, etat):
+    """
+    L'état du profil après le mouvement de `basse_avant` à `basse_apres`, ou
+    None si ce mouvement le rompt : une descente avant toute montée, une
+    montée après la descente.
+    """
+    d = basse_apres.hauteur - basse_avant.hauteur
+    if d > 0:
+        return None if etat == DESCENTE else MONTEE
+    if d < 0:
+        return None if etat == RIEN else DESCENTE
+    return etat
+
+
+def monte_puis_descend(accords):
+    """La basse d'une réalisation monte, puis descend, sans remonter."""
+    etat = RIEN
+    for a, b in zip(accords, accords[1:]):
+        etat = profil(a[0], b[0], etat)
+        if etat is None:
+            return False
+    return True
+
+
+def descend_sur_la_tonique(c1, v1, c2, v2):
+    """De V à I, la basse descend : la quinte sous la dominante."""
+    return not (c1.degre == 5 and c2 == TONIQUE) or v2[0].hauteur < v1[0].hauteur
 
 
 def cout_quatre(v1, v2):
@@ -376,38 +411,59 @@ def cout_quatre(v1, v2):
             + 0.1 * (v2[1].hauteur - v2[0].hauteur))
 
 
+# Ce que coûte une autre disposition du premier accord que celle de départ.
+AUTRE_DEPART = 3
+
+
 def realiser(ton, enchainement):
     """
     La réalisation de `enchainement` à quatre voix, deux par main. Le premier accord,
-    s'il est un I, est l'accord de départ ; sinon, l'enchaînement part de cet
-    accord de départ, qu'on retire ensuite. La suite est, parmi les
-    réalisations sans faute, celle où les voix parcourent le moins de chemin.
+    s'il est un I, est l'accord de départ, ou une autre disposition de l'accord
+    de tonique, avec la même basse et le même soprano, qui coûte AUTRE_DEPART ;
+    sinon, l'enchaînement part de l'accord de départ, qu'on retire ensuite. La
+    suite est, parmi les réalisations sans faute dont la basse monte puis
+    descend, celle où les voix parcourent le moins de chemin.
     """
     chiffres = lire(enchainement)
     virtuel = chiffres[0] != TONIQUE
     suite = ([TONIQUE] if virtuel else []) + chiffres
     d = depart(ton)
-    chemins = {d: (0, [d])}
-    for c1, c2 in zip(suite, suite[1:]):
+    # Chaque chemin est indexé par son dernier accord et par le profil de sa
+    # basse. L'accord de départ retiré n'y compte pas. Une autre disposition du
+    # premier I sert quand la basse ne peut pas monter depuis l'accord de
+    # départ (I–IV–V–VI en mineur), ou quand elle épargne une tierce doublée
+    # (I–IV–V–VI en majeur).
+    chemins = {(d, RIEN): (0, [d])}
+    if not virtuel:
+        for v in candidats(ton, TONIQUE):
+            if (v[0].hauteur, v[3].hauteur) == (d[0].hauteur, d[3].hauteur) \
+                    and [x.hauteur for x in v] != [x.hauteur for x in d]:
+                chemins[(v, RIEN)] = (AUTRE_DEPART, [v])
+    for i, (c1, c2) in enumerate(zip(suite, suite[1:])):
         suivants = {}
         # Après une septième de dominante, l'accord de résolution peut perdre
         # sa quinte, si la septième était complète.
         apres_septieme = c1.sons == 4 and c2.sons == 3
         for v2 in candidats(ton, c2, apres_septieme):
             sans_quinte = apres_septieme and compte(v2, membres(ton, c2)[2]) == 0
-            meilleur = None
-            for v1, (prix, chemin) in chemins.items():
-                if not octave_sous_la_quarte_et_sixte(c1, v1, c2, v2):
+            meilleurs = {}
+            for (v1, etat), (prix, chemin) in chemins.items():
+                apres = etat if virtuel and i == 0 else profil(v1[0], v2[0], etat)
+                if apres is None:
+                    continue
+                if not basse_tenue_sous_la_quarte_et_sixte(c1, v1, c2, v2):
+                    continue
+                if not descend_sur_la_tonique(c1, v1, c2, v2):
                     continue
                 if sans_quinte and compte(v1, membres(ton, c1)[2]) == 0:
                     continue
                 if fautes_quatre(ton, c1, v1, c2, v2):
                     continue
                 total = prix + cout_quatre(v1, v2) + penalite_quatre(ton, c2, v2, c1)
-                if meilleur is None or total < meilleur[0] - 1e-9:
-                    meilleur = (total, chemin + [v2])
-            if meilleur:
-                suivants[v2] = meilleur
+                if apres not in meilleurs or total < meilleurs[apres][0] - 1e-9:
+                    meilleurs[apres] = (total, chemin + [v2])
+            for apres, meilleur in meilleurs.items():
+                suivants[(v2, apres)] = meilleur
         if not suivants:
             raise Impasse(nom_ton(ton), enchainement)
         chemins = suivants
@@ -443,13 +499,12 @@ def degres(r):
 # ---------------------------------------------------------------------------
 # La basse seule à la main gauche ; à la main droite, trois sons serrés dont le
 # premier accord fixe le soprano : sa fondamentale (position d'octave), sa
-# tierce ou sa quinte. La basse reste dans l'octave sous le do central : sa
-# tonique entre do3 et si3 du modèle de hauteurs (C3 à B3, le do central étant
-# C4). Chaque autre note de la basse se place d'un ton sous cette tonique à
-# une sixte majeure au-dessus, si la dominante y reste sous le do central ; sinon,
-# d'une sixte majeure sous la tonique à un ton au-dessus : la basse descend
-# vers IV et V au lieu de monter.
-DO3, SI3 = Note("C", 0, 3).hauteur, Note("B", 0, 3).hauteur
+# tierce ou sa quinte. La basse reste sous le do central : sa tonique entre
+# F2 et E3 du modèle de hauteurs (le do central étant C4), et chaque autre note
+# de la basse d'un ton sous cette tonique à une sixte majeure au-dessus. La
+# basse monte donc de I vers IV et V, puis redescend, dans toutes les
+# tonalités, sans ligne supplémentaire.
+FA2 = Note("F", 0, 2).hauteur
 MI3, SI5 = Note("E", 0, 3).hauteur, Note("B", 0, 5).hauteur
 DO4, DO5 = Note("C", 0, 4).hauteur, Note("C", 0, 5).hauteur
 POSITIONS = ["position d'octave", "position de tierce", "position de quinte"]
@@ -461,10 +516,14 @@ def placer_a(note, bas, haut):
 
 
 def basse_clavier(ton, c):
-    t = placer_a(tonique(ton), DO3, SI3).hauteur
-    if t + 7 <= SI3:
-        return placer_a(membres(ton, c)[c.position], t - 2, t + 9)
-    return placer_a(membres(ton, c)[c.position], t - 9, t + 2)
+    """
+    La basse du style clavier. La tonique se place de fa à mi sous le do
+    central (F2 à E3 dans le modèle de hauteurs), et chaque basse au plus
+    près au-dessus : la basse monte de I vers IV et V, puis redescend, dans
+    toutes les tonalités, sans passer le do central ni quitter la portée.
+    """
+    t = placer_a(tonique(ton), FA2, MI3).hauteur
+    return placer_a(membres(ton, c)[c.position], t - 2, t + 9)
 
 
 def possibles_clavier(ton, c, apres_septieme=False):
@@ -617,8 +676,8 @@ FORMULES = {**AUTRES, **FORMULES_ECOUTE, **FORMULES_COURANTES}
 # réalisation doit donner exactement.
 CLAVIER_ATTENDU = {
     (DO_MAJEUR, "I V7 I", 0): ["C3 E4 G4 C5", "G3 F4 G4 B4", "C3 E4 G4 C5"],
-    (LA_MAJEUR, "I V7 I", 0): ["A3 C#4 E4 A4", "E3 D4 E4 G#4", "A3 C#4 E4 A4"],
-    (LA_MINEUR, "I V7 I", 0): ["A3 C4 E4 A4", "E3 D4 E4 G#4", "A3 C4 E4 A4"],
+    (LA_MAJEUR, "I V7 I", 0): ["A2 C#4 E4 A4", "E3 D4 E4 G#4", "A2 C#4 E4 A4"],
+    (LA_MINEUR, "I V7 I", 0): ["A2 C4 E4 A4", "E3 D4 E4 G#4", "A2 C4 E4 A4"],
     (DO_MAJEUR, "I IV V I", 0): ["C3 E4 G4 C5", "F3 F4 A4 C5", "G3 D4 G4 B4", "C3 E4 G4 C5"],
     (DO_MAJEUR, "I IV V I", 1): ["C3 G4 C5 E5", "F3 A4 C5 F5", "G3 G4 B4 D5", "C3 G4 C5 E5"],
     (DO_MAJEUR, "I IV V I", 2): ["C3 C4 E4 G4", "F3 C4 F4 A4", "G3 B3 D4 G4", "C3 C4 E4 G4"],
@@ -711,6 +770,10 @@ def verifier_realisation(r, attendu):
     ton = r.ton
     assert not fautes(r), (nom_ton(ton), r.chiffres, fautes(r))
     assert classer(ton, r.accords) == attendu, (nom_ton(ton), r.chiffres)
+    # La basse monte, puis descend ; de V à I, elle descend.
+    assert monte_puis_descend(r.accords), (nom_ton(ton), r.chiffres)
+    for (c1, v1), (c2, v2) in zip(zip(r.chiffres, r.accords), zip(r.chiffres[1:], r.accords[1:])):
+        assert descend_sur_la_tonique(c1, v1, c2, v2), (nom_ton(ton), r.chiffres)
     for c, a in zip(r.chiffres, r.accords):
         # Relu sur ses notes, chaque accord redonne son chiffre.
         d, sons, pos, _, chiffrage = relire(ton, a)
@@ -735,9 +798,9 @@ def verifier_realisation(r, attendu):
                     assert 1 <= x.hauteur - y.hauteur <= 2 and (y.idx - x.idx) % 7 == 6
         if quarte_et_sixte(c1):
             # La quarte et sixte se résout sur V : la quarte descend sur la
-            # tierce de V, la sixte sur sa quinte ; la basse descend à
-            # l'octave ; avant V7, la basse doublée descend sur la septième.
-            assert c2.degre == 5 and v2[0].hauteur == v1[0].hauteur - 12
+            # tierce de V, la sixte sur sa quinte ; la basse garde la
+            # dominante ; avant V7, la basse doublée descend sur la septième.
+            assert c2.degre == 5 and v2[0].hauteur == v1[0].hauteur
             m1, m2 = membres(ton, c1), membres(ton, c2)
             for x, y in zip(v1[1:], v2[1:]):
                 if meme_nom(x, m1[0]):
@@ -760,6 +823,9 @@ def verifier_realisation(r, attendu):
 def verifier_clavier(r, p):
     """Ce que le texte affirme du style clavier, en position `p`."""
     ton_ = r.ton
+    # La basse monte de I vers IV et V, puis redescend sur I.
+    assert monte_puis_descend(r.accords) and r.accords[-1][0].hauteur < r.accords[-2][0].hauteur
+    assert all(a[0].hauteur > r.accords[0][0].hauteur for a in r.accords[1:-1])
     for (c1, v1), (c2, v2) in zip(zip(r.chiffres, r.accords), zip(r.chiffres[1:], r.accords[1:])):
         assert not fautes_enchainement(ton_, c1, v1, c2, v2), (nom_ton(ton_), r.chiffres, p)
         # La note commune reste en place.
@@ -829,15 +895,21 @@ def verifier():
                               for x, y in ecarts), k
 
     # Ce qu'en dit le texte, à quatre voix : venu de IV, V7 perd sa quinte, et
-    # le ténor rejoint la basse ; sous la quarte et sixte, la basse descend à
-    # l'octave, et avant V7 la basse doublée descend sur la septième.
+    # le ténor rejoint la basse ; sous la quarte et sixte, la basse garde la
+    # dominante, et avant V7 la basse doublée, à l'alto, descend sur la
+    # septième ; I–IV–V–VI double la fondamentale de chaque accord, sauf la
+    # tierce de VI, et sa basse monte jusqu'au bout.
     r = realiser(DO_MAJEUR, "I IV V7 I")
     assert r.accords[2][0].hauteur == r.accords[2][1].hauteur
     assert compte(r.accords[2], n("D4")) == 0 and compte(r.accords[2], n("G4")) == 2
     r = realiser(DO_MAJEUR, "II6 I64 V7 I")
-    assert r.accords[2][0].hauteur == r.accords[1][0].hauteur - 12
-    assert [repr(x) for x in r.accords[1][1:]] == ["G3", "E4", "C5"]
-    assert [repr(x) for x in r.accords[2][1:]] == ["F3", "D4", "B4"]
+    assert r.accords[2][0].hauteur == r.accords[1][0].hauteur
+    assert [repr(x) for x in r.accords[1][1:]] == ["E4", "G4", "C5"]
+    assert [repr(x) for x in r.accords[2][1:]] == ["D4", "F4", "B4"]
+    for t in (DO_MAJEUR, LA_MINEUR):
+        r = realiser(t, "I IV V VI")
+        assert all(compte(a, membres(t, c)[0]) == 2 for c, a in zip(r.chiffres[:3], r.accords))
+        assert [a[0].hauteur for a in r.accords] == sorted(a[0].hauteur for a in r.accords)
     r = realiser(DO_MAJEUR, "II6 I64 V I")
     assert [repr(x) for x in r.accords[2]][2] == "D4"
 

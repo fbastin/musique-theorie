@@ -19,6 +19,7 @@ from gammes import (GAMMES, NOMS_FR, ORDRE_BEMOLS, ORDRE_DIESES, TETRACORDES,
                     TONALITES, Note, armure_notes, gamme, intervalles, note_de,
                     octave_depart, octave_depart_fa, tetracorde)
 from intervalles import analyser, au_dessus
+from doigtes import doigtes_gamme, verifier_gammes
 import musicxml
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -507,7 +508,9 @@ def ecrire_lilypond():
 
     # --- une gamme par fichier, pour les planches de la section 9 -----------
     # Deux gravures par gamme : en clé de sol (maj-c), puis en clé de fa
-    # (maj-c-fa), chacune dans le registre où elle tient sur sa portée.
+    # (maj-c-fa), chacune dans le registre où elle tient sur sa portée. Le
+    # doigté de la main droite au-dessus des notes en clé de sol, celui de la
+    # main gauche au-dessous en clé de fa (outils/doigtes.py).
     for armure, maj, min_ in TONALITES:
         for type_gamme, col, prefixe in (("majeure", 1, "maj"),
                                          ("mineure naturelle", 2, "min-nat"),
@@ -520,8 +523,12 @@ def ecrire_lilypond():
             for cle, suffixe, octave in (("treble", "", octave_depart(t)),
                                          ("bass", "-fa", octave_depart_fa(t))):
                 notes = gamme(Note(t.lettre, t.alt, octave), type_gamme)
+                droite = cle == "treble"
+                doigts = doigtes_gamme(t, type_gamme, droite)
+                ancrages = " ".join(x.lily() + ("^" if droite else "_") + str(d)
+                                    for x, d in zip(notes, doigts))
                 produits.append(ecrire(f"{prefixe}-{slug}{suffixe}",
-                                       portee(notes, armure, mode, cle=cle),
+                                       portee(notes, armure, mode, ancrages, cle=cle),
                                        preambule=PREAMBULE_REF))
 
     return produits
@@ -1072,6 +1079,7 @@ def ecrire_musicxml_autres():
 
 
 if __name__ == "__main__":
+    verifier_gammes()
     verifier_sens()
     verifier_parentes()
     verifier_autres_gammes()

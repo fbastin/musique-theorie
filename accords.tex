@@ -21,6 +21,7 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{tikz}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{mdframed}
@@ -84,6 +85,8 @@
     {\small\itshape\color{mygray} #2}
   \end{minipage}\par\medskip
 }
+
+\newcommand{\legende}[1]{\\[4pt]{\small\itshape\color{mygray} #1}}
 
 % Les accords d'une tonalité, son nom au-dessus, à la même échelle que les
 % autres gravures ; le nom et la gravure ne sont jamais séparés.
@@ -228,6 +231,19 @@ accord de quinte diminuée. Ce schéma est le même dans les quinze tonalités
 majeures : il ne dépend que de la place des tons et des demi-tons dans la
 gamme.
 
+\textbf{Au clavier.} Les accords gravés portent désormais le doigté de la
+main droite : au-dessus de chacun, un chiffre par note, du grave, en bas, à
+l'aigu, en haut. Chaque main compte ses doigts de 1, le pouce, à 5, le petit
+doigt. En position fondamentale, un accord de trois sons se plaque 1~3~5 à la
+main droite, 5~3~1 à la main gauche, du grave à l'aigu. Les accords à
+reconnaître et ceux de l'exercice, plus loin, n'ont pas de doigté.
+
+\begin{center}
+\input{mains}
+\legende{Les doigts des deux mains, vus d'en haut, puis la position de
+do.}
+\end{center}
+
 \gravure{a-degres-majeur}{Un accord sur chaque degré de do majeur, sa nature
 sous son chiffre romain : M pour un accord parfait majeur, m pour un mineur,
 dim. pour un accord de quinte diminuée.}
@@ -265,6 +281,12 @@ position change.
 
 \gravure{a-renversements}{L'accord de do majeur dans ses trois positions, et
 leur chiffrage : la fondamentale, puis la tierce, puis la quinte à la basse.}
+
+\textbf{Au clavier.} Le pouce et le 5 prennent les deux notes extrêmes ; le
+doigt du milieu dépend de l'écart. Au premier renversement, mi, sol, do, la
+quarte est en haut : la main droite prend 1~2~5, le 2 et le 5 couvrant la
+quarte. Au deuxième, sol, do, mi, la quarte est en bas : la main gauche prend
+5~2~1. Ailleurs, le 3 : 1~3~5 à la main droite, 5~3~1 à la main gauche.
 
 \textbf{Le chiffrage.} Il vient de la basse chiffrée de l'époque baroque, où
 des chiffres posés sur la basse indiquaient à l'accompagnateur les intervalles
@@ -330,6 +352,11 @@ chiffrages complets s'abrègent en \ch{V}{7}{}, \ch{V}{6}{5}, \ch{V}{4}{3} et
 
 \gravure{a-septieme}{La septième de dominante de do majeur dans ses quatre
 positions, et la note qui est à la basse.}
+
+\textbf{Au clavier.} Un accord de quatre sons se plaque 1~2~3~5 à la main
+droite, 5~3~2~1 à la main gauche. Une seconde, dans un renversement, se prend
+de deux doigts voisins : en haut, la main droite passe à 1~2~4~5, comme dans
+\ch{V}{6}{5} ; en bas, la main gauche passe à 5~4~2~1, comme dans \ch{V}{2}{}.
 
 \begin{center}
 \input{gravures/accords-chiffrages-4.tex}
@@ -461,8 +488,9 @@ accords se bâtissent sur la gamme mineure harmonique. Sous chaque accord, son
 chiffre, sa nature et son symbole anglo-saxon ; 7\textsuperscript{e}~dom.,
 7\textsuperscript{e}~sens. et 7\textsuperscript{e}~dim. abrègent les trois
 septièmes. Les accords sont écrits sans armure, chaque altération devant sa
-note. Les tonalités se suivent dans l'ordre du cycle des quintes : sans
-altération, puis avec des dièses, puis avec des bémols.
+note. Au-dessus de chaque accord, le doigté de la main droite. Les tonalités se
+suivent dans l'ordre du cycle des quintes : sans altération, puis avec des
+dièses, puis avec des bémols.
 
 \subsection{Les quinze tonalités majeures}
 \input{gravures/accords-tonalites-majeur.tex}
@@ -533,7 +561,10 @@ Kelley (\href{https://robertkelleyphd.com/home/?p=621}{\emph{Arpeggio
 Fingering Chart}}) ; ceux des septièmes suivent la règle des guides de Fergus
 Black pour l'ABRSM (\emph{Guide to Playing Dominant Seventh Arpeggios},
 \emph{Guide to Playing Diminished Seventh Arpeggios}), dont le générateur
-retrouve tous les exemples. Les accords, les arpèges, les tableaux, les
+retrouve tous les exemples. Les doigtés des accords plaqués suivent les règles
+des sections~\ref{sec:degres}, \ref{sec:renversements}
+et~\ref{sec:dominante} : le module \texttt{outils/doigtes.py} les tire des
+écarts entre les notes. Les accords, les arpèges, les tableaux, les
 réponses de l'exercice et les fichiers MusicXML dérivent du modèle de hauteurs des autres guides, les
 modules \texttt{gammes.py} et \texttt{intervalles.py} du dossier
 \texttt{outils} : un accord y est une pile de tierces prise dans une gamme.

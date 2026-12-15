@@ -49,6 +49,7 @@ from generer import DIR_LY, PREAMBULE, RACINE, ecrire
 from generer_accords import (Ton, ROMAINS, analyser_accord, chiffre, chiffre_markup,
                              degre_dans, echelle, n, nom_ton, sur_degre, tex_chiffre,
                              toutes_les_tonalites)
+from doigtes import doigts_accord, doigts_basse, pile_lily, verifier_accords
 from intervalles import analyser
 import musicxml
 
@@ -860,7 +861,32 @@ def verifier_clavier(r, p):
     assert classer(ton_, r.accords) == "parfaite"
 
 
+# Les doigtés du style clavier, par enchaînement et par position (octave,
+# tierce, quinte) : la main droite accord par accord, puis la basse. Ce que le
+# texte en dit : ils ne dépendent que de la position, non de la tonalité.
+DOIGTES_CLAVIER = {
+    "I IV V I": (["125 135 135 125", "135 125 135 135", "135 135 125 135"], "5215"),
+    "I IV V7 I": (["125 135 124 125", "135 125 125 135", "135 135 145 135"], "5215"),
+    "I V7 I": (["125 124 125", "135 125 135", "135 145 135"], "515"),
+}
+
+
+def verifier_doigtes_clavier():
+    for enchainement, (droites, basse) in DOIGTES_CLAVIER.items():
+        for _, majeur, mineur in lignes_tableau():
+            for ton_ in (majeur, mineur):
+                if ton_ is None:
+                    continue
+                for p in range(3):
+                    droite, gauche = doigtes_clavier(realiser_clavier(ton_, enchainement, p))
+                    assert " ".join("".join(map(str, d)) for d in droite) == droites[p], \
+                        (nom_ton(ton_), enchainement, p, droite)
+                    assert "".join(map(str, gauche)) == basse, (nom_ton(ton_), enchainement)
+
+
 def verifier():
+    verifier_accords()
+    verifier_doigtes_clavier()
     for ton_ in toutes_les_tonalites():
         dessins = {}
         for enchainement, attendu in FORMULES.items():
@@ -1064,22 +1090,31 @@ def systeme(groupes, dessus=None, sous=None, mains=True, chiffres=True, espaceme
        "\n".join(lignes), MISE_EN_PAGE % espacement)
 
 
+def doigtes_clavier(r):
+    """Les doigts d'une réalisation en style clavier : un triplet par accord à
+    la main droite, un doigt par note à la basse (outils/doigtes.py)."""
+    return ([doigts_accord(a[1:], True) for a in r.accords],
+            doigts_basse([a[0] for a in r.accords]))
+
+
 def systeme_clavier(groupes, dessus, mains=True, espacement=1.9):
     """
-    Le style clavier : trois sons à la main droite, la basse seule, en rondes.
-    Sans `mains`, la main droite est laissée vide (énoncé d'exercice).
+    Le style clavier : trois sons à la main droite, la basse seule, en rondes,
+    avec leurs doigtés. Sans `mains`, la main droite est laissée vide, et les
+    doigtés omis (énoncé d'exercice).
     """
     haut, bas, paroles = [], [], []
     for i, r in enumerate(groupes):
         cle = ly_cle(r.ton)
         haut.append(cle)
         bas.append(cle)
+        droite, gauche = doigtes_clavier(r)
         for k, a in enumerate(r.accords):
-            txt = ly_accord(a[1:], "1") if mains else "s1"
+            txt = ly_accord(a[1:], "1") + pile_lily(droite[k]) if mains else "s1"
             if k == 0 and dessus[i]:
                 txt += "^" + titre_markup(dessus[i])
             haut.append(txt)
-            bas.append(a[0].lily() + "1")
+            bas.append(a[0].lily() + "1" + ("_%d" % gauche[k] if mains else ""))
         paroles += chiffres_markup(r)
         if i < len(groupes) - 1:
             haut.append(r'\bar "||"')
@@ -1242,9 +1277,12 @@ def ligne_tableau(enchainement, tonique, majeur, mineur):
                 bas.append(r"\hideNotes " + " ".join(["c1"] * nombre) + r" \unHideNotes")
                 continue
             r = realiser_clavier(ton_, enchainement, p)
+            droite, gauche = doigtes_clavier(r)
             cle = ly_cle(ton_) if p == 0 else ""
-            haut.append(cle + " " + " ".join(ly_accord(a[1:], "1") for a in r.accords))
-            bas.append(cle + " " + " ".join(a[0].lily() + "1" for a in r.accords))
+            haut.append(cle + " " + " ".join(ly_accord(a[1:], "1") + pile_lily(d)
+                                             for a, d in zip(r.accords, droite)))
+            bas.append(cle + " " + " ".join(a[0].lily() + "1_%d" % d
+                                            for a, d in zip(r.accords, gauche)))
     return r"""\score {
   \new PianoStaff <<
     \new Lyrics = "noms"

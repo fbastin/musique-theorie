@@ -19,7 +19,7 @@
     \new Staff {
       \accidentalStyle forget
       \clef treble \key c \major \omit Staff.TimeSignature \cadenzaOn
-      <c' e' g'>1 <d' f' a'>1 <e' g' b'>1 <f' a' c''>1 <g' b' d''>1 <a' c'' e''>1 <b' d'' f''>1
+      <c' e' g'>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <d' f' a'>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <e' g' b'>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <f' a' c''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <g' b' d''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <a' c'' e''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <b' d'' f''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 }
       \bar "|."
     }
     \addlyrics { \markup "I" \markup "II" \markup "III" \markup "IV" \markup "V" \markup "VI" \markup "VII" }

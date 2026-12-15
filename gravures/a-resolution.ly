@@ -18,12 +18,12 @@
   \new PianoStaff <<
     \new Staff {
       \clef treble \key c \major \omit Staff.TimeSignature \cadenzaOn
-      <g' b' f''>1 <g' c'' e''>1
+      <g' b' f''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 2 \finger 1 } <g' c'' e''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 }
       \bar "|."
     }
     \new Staff {
       \clef bass \key c \major \omit Staff.TimeSignature \cadenzaOn
-      g1 c'1
+      g1_5 c'1_2
       \bar "|."
     }
     \addlyrics { \markup \concat { "V" \hspace #0.15 \raise #1.15 \fontsize #-3.5 \override #'(baseline-skip . 1.3) \column { "7" } } \markup "I" }

@@ -26,7 +26,7 @@
     \key aes \minor
     \omit Staff.TimeSignature
     \cadenzaOn
-    aes bes ces' des' ees' fes' g' aes'
+    aes^3 bes^4 ces'^1 des'^2 ees'^3 fes'^1 g'^2 aes'^3
     \bar "|."
   }
   \layout { }

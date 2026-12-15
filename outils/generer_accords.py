@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from gammes import LETTRES, TONALITES, Note, gamme, note_de
 from generer import DIR_LY, PREAMBULE, PREAMBULE_REF, RACINE, _lily_tonique, ecrire
+from doigtes import doigts_accord, doigts_basse, pile_lily, verifier_accords
 from intervalles import abrege, analyser, au_dessus
 import musicxml
 
@@ -814,8 +815,11 @@ def verifier_doigtes():
 # ---------------------------------------------------------------------------
 # Gravures
 # ---------------------------------------------------------------------------
-def ly_accord(notes, duree="1"):
-    return "<" + " ".join(x.lily() for x in notes) + ">" + duree
+def ly_accord(notes, duree="1", doigte=False):
+    """Un accord ; `doigte` : le doigté de la main droite au-dessus
+    (outils/doigtes.py)."""
+    txt = "<" + " ".join(x.lily() for x in notes) + ">" + duree
+    return txt + pile_lily(doigts_accord(notes, True)) if doigte else txt
 
 
 def chiffre_markup(romain, chiffrage):
@@ -841,17 +845,17 @@ def syllabe(texte):
 
 
 def portee_accords(accords, rangees, dessus=None, barres=False, coupure=None,
-                   espacement=2.4, barre_apres=None):
+                   espacement=2.4, barre_apres=None, doigte=False):
     """
     Des accords en rondes, sur une portée en clé de sol sans armure, chacun
     légendé en dessous : une rangée de paroles par ligne de légendes. `dessus` :
     un texte au-dessus de chaque accord (les numéros de l'exercice).
     `barre_apres` : le nombre d'accords après lesquels une barre sépare les
-    suivants.
+    suivants. `doigte` : le doigté de la main droite au-dessus de chaque accord.
     """
     corps = []
     for i, a in enumerate(accords):
-        txt = ly_accord(a)
+        txt = ly_accord(a, doigte=doigte)
         if dessus:
             txt += r'^\markup \small "%s"' % dessus[i]
         corps.append(txt)
@@ -905,7 +909,7 @@ def figure_degres(ton):
     accords = accords_des_degres(ton)
     return portee_accords(accords, [[chiffre_markup(r, "") for r in ROMAINS],
                                     [ABREGES_NATURES[analyser_accord(a).nature]
-                                     for a in accords]])
+                                     for a in accords]], doigte=True)
 
 
 def figure_renversements():
@@ -913,14 +917,14 @@ def figure_renversements():
     return portee_accords(accords, [["position fondamentale", "1er renversement",
                                      "2e renversement"],
                                     [figures_markup(c) for c in CHIFFRAGES[3]]],
-                          espacement=3.4)
+                          espacement=3.4, doigte=True)
 
 
 def figure_septieme():
     accords = renversements(septieme_de_dominante(DO_MAJEUR))
     return portee_accords(accords, [[chiffre_markup(*chiffre(DO_MAJEUR, a)) for a in accords],
                                     ["basse : " + a[0].nom_fr() for a in accords]],
-                          espacement=3.0)
+                          espacement=3.0, doigte=True)
 
 
 def figure_resolution():
@@ -936,7 +940,7 @@ def figure_resolution():
     }
     \new Staff {
       \clef bass \key c \major \omit Staff.TimeSignature \cadenzaOn
-      %s1 %s1
+      %s1_%d %s1_%d
       \bar "|."
     }
     \addlyrics { %s %s }
@@ -951,13 +955,15 @@ def figure_resolution():
                \override LyricSpace.minimum-distance = #2 }
   }
 }
-""" % (ly_accord(avant), ly_accord(apres), b1.lily(), b2.lily(),
+""" % (ly_accord(avant, doigte=True), ly_accord(apres, doigte=True),
+       b1.lily(), doigts_basse([b1, b2])[0], b2.lily(), doigts_basse([b1, b2])[1],
        chiffre_markup(*v), chiffre_markup(*i))
 
 
 def figure_diminuee():
     accords = [placer(septieme_diminuee(t)) for t in TONS_DIMINUEE]
-    return portee_accords(accords, [[nom_ton(t) for t in TONS_DIMINUEE]], espacement=3.2)
+    return portee_accords(accords, [[nom_ton(t) for t in TONS_DIMINUEE]], espacement=3.2,
+                          doigte=True)
 
 
 def figure_reconnaitre():
@@ -1020,7 +1026,7 @@ def figure_ton(ton):
         [[chiffre_markup(r, c) for r, c in chiffres_de(ton)],
          [nature_markup(analyser_accord(a).nature) for a in accords],
          [symbole_markup(symbole(a)) for a in accords]],
-        barre_apres=7, espacement=2.2)
+        barre_apres=7, espacement=2.2, doigte=True)
 
 
 def figure_arpege(armure, ton, degre, sons, cle):
@@ -1287,6 +1293,7 @@ def ecrire_musicxml_arpeges():
 
 if __name__ == "__main__":
     verifier()
+    verifier_accords()
     verifier_symboles()
     print("Vérifications : toutes passées")
     for c in ecrire_gravures():

@@ -17,6 +17,7 @@
 \usepackage{lmodern}
 \usepackage{xcolor}
 \usepackage{graphicx}
+\usepackage{tikz}
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{mdframed}
@@ -74,6 +75,8 @@
     {\small\itshape\color{mygray} #2}
   \end{center}%
 }
+
+\newcommand{\legende}[1]{\\[4pt]{\small\itshape\color{mygray} #1}}
 
 % `max width` vient de adjustbox ; à défaut, on se rabat sur width.
 \usepackage[export]{adjustbox}
@@ -757,6 +760,50 @@ quintes.
 \input{gravures/tables.tex}
 
 % =====================================================================
+% Une page à part : le dessin des mains ne tenait pas sous les tableaux, et le
+% titre restait seul en bas de page avec sa première ligne.
+\clearpage
+\section{Les doigtés}
+\label{sec:doigtes}
+
+Les gammes gravées de la section~\ref{sec:gravees} portent leur doigté, un
+chiffre par note : au-dessus des notes en clé de sol, pour la main droite,
+au-dessous des notes en clé de fa, pour la main gauche. Chaque main compte
+ses doigts de 1, le pouce, à 5, le petit doigt.
+
+\begin{center}
+\input{mains}
+\legende{Les doigts des deux mains, vus d'en haut, puis la position de
+do.}
+\end{center}
+
+\textbf{Trois règles.} Le pouce ne se pose que sur une touche blanche. Il
+passe sous la main après le 3 ou le 4 : en montant, la main droite joue des
+groupes 1~2~3 et 1~2~3~4, et la main gauche fait de même en descendant ; le 4
+ne sert qu'une fois par octave. Le 5 ne sert qu'à une extrémité, en haut à la
+main droite, en bas à la main gauche, là où le pouce passerait si la gamme
+continuait.
+
+\textbf{Sur les touches blanches.} Do, sol, ré, la et mi majeurs, et la, mi,
+ré, sol et do mineurs sous leurs trois formes, se jouent 1~2~3~1~2~3~4~5 à la
+main droite et 5~4~3~2~1~3~2~1 à la main gauche. Si, majeur ou mineur,
+commence la main gauche par le 4 : 4~3~2~1~4~3~2~1 ; do bémol majeur, joué
+sur les mêmes touches que si majeur, prend son doigté. Fa, majeur ou mineur,
+finit la main droite par le 4 : 1~2~3~4~1~2~3~4.
+
+\textbf{Sur une touche noire.} Les autres gammes commencent sur une touche
+noire. Chacune a son doigté, gravé avec elle, et le pouce n'y joue que les
+touches blanches. Au départ de la main droite, si bémol et la dièse prennent
+leur tonique du 2, et non du 4 qui la joue en haut.
+
+\textbf{En descendant, et sur deux octaves.} En descendant, la gamme reprend
+les mêmes doigts, dans l'ordre inverse. Sur deux octaves, le doigté d'une
+octave se répète ; à la tonique du milieu, la main prend le doigt qui
+enchaîne avec l'octave suivante : la main droite y passe le pouce en do
+majeur, au lieu du 5 qui finit l'octave seule, et garde le 4 en si bémol
+majeur.
+
+% =====================================================================
 % Chaque famille tient sur une page et une seule par clé : on compare les
 % quinze armures d'un coup d'œil, sans tourner la page au milieu du groupe. La
 % page en clé de fa suit celle en clé de sol, dans le même ordre. D'où un saut
@@ -868,6 +915,16 @@ et non un numéro de demi-ton, ce qui permet d'obtenir si dièse majeur ou ré
 dièse mineur harmonique — avec son double dièse — sans cas particulier.
 En clé de fa, chaque gamme est gravée une ou deux octaves plus bas qu'en clé
 de sol, là où elle tient sur la portée à une ligne supplémentaire près.
+
+Les doigtés des gammes, dans \texttt{outils/doigtes.py}, sont les doigtés
+traditionnels. Pour toutes les gammes qui commencent sur une touche noire, ce
+sont aussi ceux de la table de Robert Kelley
+(\href{https://robertkelleyphd.com/home/?p=522}{\emph{Scale Fingering
+Chart}}) ; pour quelques gammes sur touches blanches, cette table propose
+d'autres doigtés, qui alignent les pouces des deux mains, et le guide garde
+les doigtés traditionnels. Le générateur vérifie que chaque doigté suit les
+règles de la section~\ref{sec:doigtes}, sur une octave et sur deux, et qu'il
+retrouve la table de Kelley, hors de ces quelques gammes.
 
 Écrire le guide et les fichiers MusicXML séparément aurait garanti qu'ils
 finissent par se contredire. Pour régénérer l'ensemble :

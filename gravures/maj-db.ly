@@ -26,7 +26,7 @@
     \key des \major
     \omit Staff.TimeSignature
     \cadenzaOn
-    des' ees' f' ges' aes' bes' c'' des''
+    des'^2 ees'^3 f'^1 ges'^2 aes'^3 bes'^4 c''^1 des''^2
     \bar "|."
   }
   \layout { }

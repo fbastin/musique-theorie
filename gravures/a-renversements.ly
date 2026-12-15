@@ -19,7 +19,7 @@
     \new Staff {
       \accidentalStyle forget
       \clef treble \key c \major \omit Staff.TimeSignature \cadenzaOn
-      <c' e' g'>1 <e' g' c''>1 <g' c'' e''>1
+      <c' e' g'>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 } <e' g' c''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 2 \finger 1 } <g' c'' e''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 1 }
       \bar "|."
     }
     \addlyrics { "position fondamentale" "1er renversement" "2e renversement" }

@@ -19,7 +19,7 @@
     \new Staff {
       \accidentalStyle forget
       \clef treble \key c \major \omit Staff.TimeSignature \cadenzaOn
-      <gis' b' d'' f''>1 <b' d'' f'' aes''>1 <d' f' aes' ces''>1 <eis' gis' b' d''>1
+      <gis' b' d'' f''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 2 \finger 1 } <b' d'' f'' aes''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 2 \finger 1 } <d' f' aes' ces''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 2 \finger 1 } <eis' gis' b' d''>1-\tweak self-alignment-X #CENTER ^\markup \override #'(baseline-skip . 1.45) \center-column { \finger 5 \finger 3 \finger 2 \finger 1 }
       \bar "|."
     }
     \addlyrics { "la mineur" "do mineur" "mi bémol mineur" "fa dièse mineur" }

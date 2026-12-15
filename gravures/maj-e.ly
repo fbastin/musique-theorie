@@ -26,7 +26,7 @@
     \key e \major
     \omit Staff.TimeSignature
     \cadenzaOn
-    e' fis' gis' a' b' cis'' dis'' e''
+    e'^1 fis'^2 gis'^3 a'^1 b'^2 cis''^3 dis''^4 e''^5
     \bar "|."
   }
   \layout { }

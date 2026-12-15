@@ -389,6 +389,18 @@ septième descend et la sensible remonte, comme dans I--\ch{V}{7}{}--I, où
 \ch{V}{7}{} perd aussi sa quinte. En do majeur, en position d'octave, la main
 droite passe de fa, la, do à fa, sol, si, puis à mi, sol, do.
 
+\textbf{Les doigtés.} Ils sont notés au-dessus de la main droite et
+au-dessous de la basse, de 1, le pouce, à 5, le petit doigt. La main gauche ne
+se déplace pas : le 5 sur la tonique, le 2 sur la sous-dominante, le pouce sur
+la dominante. La main droite plaque I, IV et V du pouce et du 5, avec le 3 au
+milieu, ou le 2 quand la quarte est en haut, comme dans un accord renversé
+(\href{https://www.slashbin.net/musique/theorie/accords.pdf}{\emph{Les
+accords}}). \ch{V}{7}{}, qui contient une seconde, se prend 1~2~4 en position
+d'octave (fa, sol, si en do majeur), 1~2~5 en position de tierce (sol, si,
+fa), 1~4~5 en position de quinte (si, fa, sol). Les doigtés ne dépendent que
+de la position, non de la tonalité : d'une ligne à l'autre, les tableaux qui
+suivent les répètent.
+
 \textbf{Dans toutes les tonalités.} Les trois tableaux qui suivent donnent
 I--IV--V--I, I--IV--\ch{V}{7}{}--I, puis I--\ch{V}{7}{}--I, en style clavier dans les trente
 tonalités usuelles. Une ligne par tonique, dans l'ordre du cycle des quintes,
@@ -675,7 +687,9 @@ dans toutes les tonalités d'un même mode ; en style clavier, la note commune
 gardée, la main droite à l'opposé de la basse de IV à V, deux voix qui
 descendent d'un degré de IV à \ch{V}{7}{}, la quinte omise dans \ch{V}{7}{} et
 le retour à la position de départ --- ; il vérifie aussi que chaque exemple du
-style clavier donne exactement les accords gravés. Les tableaux sortent des mêmes réalisations : chaque tonalité usuelle y a sa case,
+style clavier donne exactement les accords gravés, et que ses doigtés,
+calculés par le module \texttt{outils/doigtes.py}, sont les mêmes dans
+toutes les tonalités. Les tableaux sortent des mêmes réalisations : chaque tonalité usuelle y a sa case,
 une seule fois, chaque case est sans faute dans les trois positions, et les
 cases vides sont exactement les six tonalités à plus de sept altérations. Pour
 régénérer l'ensemble :
